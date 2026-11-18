@@ -592,3 +592,50 @@ a:focus-visible {
 .ln-beam { background: linear-gradient(100deg, transparent, rgba(243, 213, 138, 0.10) 50%, transparent); transform: skewX(-18deg) translateX(-100%); animation: ln-beam 9s ease-in-out infinite; }
 @keyframes ln-beam { 0% { transform: skewX(-18deg) translateX(-100%); } 55%, 100% { transform: skewX(-18deg) translateX(520%); } }
 @media (prefers-reduced-motion: reduce) { .ln-beam { animation: none; opacity: 0; } }
+
+/* ---------- Hair by Omar (components/omar) ---------- */
+.omar-root {
+  color-scheme: only light;
+  --bg: #f6f1e7;
+  --surface: #fff;
+  --ink: #17140f;
+  --muted: #6b6354;
+  --line: #e4dccb;
+  --gold: #a8803f;
+  --gold2: #e6d3a6;
+  --bronze: #4b4020;
+  --dark: #12100c;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+.omar-display { font-family: var(--font-cormorant), Georgia, serif; letter-spacing: -0.01em; }
+.omar-bold { font-family: var(--font-anton), Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98; }
+.omar-script { font-family: var(--font-cormorant), Georgia, serif; font-style: italic; font-weight: 600; }
+.omar-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; border-radius: 999px; padding: 0.85rem 1.5rem; font-weight: 800; font-size: 0.95rem; cursor: pointer; border: 1px solid transparent; transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
+.omar-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.omar-btn:active:not(:disabled) { transform: scale(0.97); }
+.omar-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.omar-gold { background: var(--bronze); color: #fff; box-shadow: 0 10px 28px -12px rgba(75, 64, 32, 0.9); }
+.omar-gold:hover:not(:disabled) { background: #5e5028; }
+.omar-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.omar-dark .omar-ghost, .omar-ghost.light { border-color: rgba(255,255,255,0.35); color: #fff; }
+.omar-arrow { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: #fff; color: var(--bronze); font-size: 1rem; margin-right: -0.7rem; }
+.omar-card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.25rem; }
+.omar-input { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 0.8rem; padding: 0.8rem 1rem; font: inherit; color: var(--ink); }
+.omar-input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.omar-chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.55rem 1rem; font-weight: 700; font-size: 0.88rem; cursor: pointer; white-space: nowrap; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.omar-chip[aria-pressed="true"], .omar-chip.on { background: var(--bronze); color: #fff; border-color: var(--bronze); }
+.omar-chip:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+.omar-strip { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: thin; }
+.omar-rise { animation: omarRise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes omarRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.omar-slide { opacity: 0; transition: opacity 1s ease; }
+.omar-slide.on { opacity: 1; }
+.omar-slide img { transform: scale(1.06); transition: transform 7s ease-out; }
+.omar-slide.on img { transform: scale(1); }
+.omar-marquee { display: flex; width: max-content; animation: omarMarquee 28s linear infinite; }
+@keyframes omarMarquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .omar-rise, .omar-marquee { animation: none; } .omar-slide img { transition: none; } html { scroll-behavior: auto; } }

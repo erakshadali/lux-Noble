@@ -42,9 +42,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     const { default: EstateHome } = await import("@/components/estate/EstateHome");
     return <EstateHome biz={agent} />;
   }
-  const theme = b.premium || b.batch === 11 ? themeOf(b.sub) : null;
+  const theme: ThemeKey | null = b.slug === "hair-by-omar-dubai" ? "luxe" : b.premium || b.batch === 11 ? themeOf(b.sub) : null;
   if (theme) {
-    const photos = proPhotosFor(b);
+    const photos = proPhotosFor(b, theme === "luxe" ? "hair" : undefined);
     if (photos && photos.all.length >= 7) {
       return (
         <SalonSite

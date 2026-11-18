@@ -36,11 +36,11 @@ export type ProPhotos = {
   all: Photo[]; // whole set, rotated so every business starts at a different photo
 };
 
-export function proPhotosFor(b: Business): ProPhotos | null {
-  const list = library[groupBySub[b.sub ?? "estate"]];
+export function proPhotosFor(b: Business, group?: string): ProPhotos | null {
+  const list = library[group ?? groupBySub[b.sub ?? "estate"]];
   if (!list?.length) return null;
   const n = list.length;
-  const off = hash(b.slug) % n;
+  const off = group ? 0 : hash(b.slug) % n;
   const all = Array.from({ length: n }, (_, i) => list[(off + i) % n]);
   return { hero: all[0], back: all[1], about: all[2], ring: all.slice(0, Math.min(8, n)), all };
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Cairo, Cormorant_Garamond } from "next/font/google";
 
-const cairo = Cairo({ variable: "--font-cairo", subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700", "800"] });
-const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const cairo = Cairo({ variable: "--font-cairo", subsets: ["arabic", "latin"] });
+const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
   title: "ALMA Beauty Center | ألما لمركز التجميل",

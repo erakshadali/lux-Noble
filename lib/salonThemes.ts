@@ -2,7 +2,7 @@
 // Prices and services are SAMPLES; the real list comes from the business when they say yes.
 import { HOURS, catalogForSub, copyFor, palettes, type Category, type Item, type Palette } from "./salon";
 
-export type ThemeKey = "ladies" | "unisex" | "gents" | "spa" | "dental" | "clinic" | "cleaning" | "estate";
+export type ThemeKey = "luxe" | "ladies" | "unisex" | "gents" | "spa" | "dental" | "clinic" | "cleaning" | "estate";
 
 const it = (id: string, name: string, desc: string, mins: number, price: number): Item => ({ id, name, desc, mins, price });
 
@@ -128,9 +128,52 @@ const ESTATE: Category[] = [
   },
 ];
 
-export const catalogForTheme = (t: ThemeKey): Category[] => (t === "dental" ? DENTAL : t === "clinic" ? CLINIC : t === "cleaning" ? CLEANING : t === "estate" ? ESTATE : catalogForSub(t));
+// Premium hair-specialist menu (Hair by Omar). Sample prices at a Dubai Marina level; replaced by the salon's real list.
+const LUXE: Category[] = [
+  {
+    key: "cut",
+    label: "Cut & style",
+    items: [
+      it("sig", "Signature cut & finish", "Consultation, wash, precision cut and a polished blow-dry.", 75, 380),
+      it("blow", "Blow-dry & styling", "Sleek, volume, curls or waves for any occasion.", 45, 190),
+      it("fringe", "Fringe & trim", "A quick shape-up between full cuts.", 20, 90),
+      it("event", "Event styling", "Hollywood waves, braids or an elegant updo.", 60, 320),
+    ],
+  },
+  {
+    key: "colour",
+    label: "Colour",
+    items: [
+      it("root", "Root colour", "Seamless grey cover or root refresh.", 90, 420),
+      it("full", "Full colour & gloss", "Rich, even colour, finished with a gloss.", 120, 650),
+      it("bal", "Balayage", "Hand-painted, soft sun-kissed colour. From.", 210, 1450),
+      it("blonde", "Blonde transformation", "Lift, tone and protect. From.", 240, 1800),
+    ],
+  },
+  {
+    key: "treat",
+    label: "Treatments",
+    items: [
+      it("keratin", "Keratin smoothing", "Frizz-free, glossy hair for months. From.", 180, 1200),
+      it("bond", "Bond repair treatment", "Rebuilds strength in damaged hair.", 45, 450),
+      it("spa", "Hair spa & scalp ritual", "Deep mask, scalp massage and steam.", 60, 320),
+    ],
+  },
+  {
+    key: "bridal",
+    label: "Bridal & occasions",
+    items: [
+      it("trial", "Bridal hair trial", "Try your look before the day.", 90, 600),
+      it("bride", "Bridal hair", "Your full wedding look, on the day. From.", 150, 1800),
+      it("ext", "Extensions consultation", "Find the right length and method.", 30, 0),
+    ],
+  },
+];
+
+export const catalogForTheme = (t: ThemeKey): Category[] => (t === "luxe" ? LUXE : t === "dental" ? DENTAL : t === "clinic" ? CLINIC : t === "cleaning" ? CLEANING : t === "estate" ? ESTATE : catalogForSub(t));
 
 const EXTRA_PALETTES: Record<string, Palette> = {
+  luxe: { bg: "#F7F3EE", surface: "#FFFFFF", ink: "#17120E", muted: "#6F665D", line: "#E7DED3", accent: "#B08A4A", onAccent: "#150F06", accent2: "#E8D3A4", dark: "#0E0B09", dark2: "#2A1F14" },
   dental: { bg: "#F2F9FA", surface: "#FFFFFF", ink: "#0F2329", muted: "#5A737A", line: "#D9E9EC", accent: "#0E8FA3", onAccent: "#FFFFFF", accent2: "#9BE3D2", dark: "#06222B", dark2: "#0B4A57" },
   clinic: { bg: "#F4F7FC", surface: "#FFFFFF", ink: "#101A2E", muted: "#5F6E87", line: "#DEE5F1", accent: "#2B6CD9", onAccent: "#FFFFFF", accent2: "#9CC4FF", dark: "#0A1A38", dark2: "#16346E" },
   cleaning: { bg: "#F2F9F5", surface: "#FFFFFF", ink: "#0F2219", muted: "#5B7567", line: "#D9EADF", accent: "#16A36A", onAccent: "#FFFFFF", accent2: "#BDEFD6", dark: "#07261A", dark2: "#0F4B33" },
@@ -140,6 +183,12 @@ export const paletteFor = (t: ThemeKey): Palette => EXTRA_PALETTES[t] ?? palette
 
 type Copy = { tag: string; headline: string; lede: string; why: [string, string][] };
 const EXTRA_COPY: Record<string, Copy> = {
+  luxe: {
+    tag: "Hair studio · Dubai Marina",
+    headline: "Cut. Colour. Confidence.",
+    lede: "Precision cuts, colour and bridal hair in the heart of Dubai Marina. Choose your services and book your chair in under a minute.",
+    why: [["Book in seconds", "Pick your services, a day and a time. Confirmed on WhatsApp."], ["Colour and cut specialist", "Balayage, blonde, keratin and precision cuts."], ["Made for you", "A personal consultation before every service."]],
+  },
   dental: {
     tag: "Dental clinic",
     headline: "A healthier smile, made easy.",
@@ -194,6 +243,7 @@ const W = (o: Partial<Wording>): Wording => ({
 
 const CLINIC_HOURS = { open: 9 * 60, close: 19 * 60 };
 export const wordingFor: Record<ThemeKey, Wording> = {
+  luxe: W({ menuNote: "Tap Add on anything you like. Prices shown are samples until your own list is added.", bookTitle: "Book your chair", msgIntro: "I'd like to book:", cta: "Book your chair", hoursShort: "10–9", hours: { open: 10 * 60, close: 21 * 60 } }),
   ladies: W({}),
   unisex: W({}),
   gents: W({}),

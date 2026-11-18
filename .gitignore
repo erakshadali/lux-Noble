@@ -48,3 +48,7 @@ next-env.d.ts
 .mailslug
 .tapslug
 .claude/
+
+# outreach backups and private send pages
+data/health.backup-*.json
+public/azamgarh-*.html
