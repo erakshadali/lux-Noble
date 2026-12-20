@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 import { clearBookings, useBookings } from "@/lib/amana/bookings";
 import { useNow } from "@/lib/amana/clock";
-import { BASE, CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, treatmentById, waLink } from "@/lib/amana/content";
-import { LangToggle, T, useLang } from "./AmanaLang";
-import { Icon, Logo } from "./Icon";
+import { CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, treatmentById, waLink } from "@/lib/amana/content";
+import { T, useLang } from "./AmanaLang";
+import { Icon } from "./Icon";
 
 type Row = { key: string; day: string; time: string; name: string; phone: string; service: string; source: "website" | "assistant" | "whatsapp"; sample: boolean; ref?: string };
 
@@ -54,22 +53,10 @@ export function Dashboard() {
   ];
 
   return (
-    <div className="min-h-dvh bg-[var(--bg)]">
-      <header className="border-b border-[var(--line)] bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Link href={BASE} className="flex items-center gap-2.5">
-            <Logo className="h-9 w-9" />
-            <span className="text-lg font-extrabold tracking-tight">Amana <span className="text-[var(--teal)]">Dental</span></span>
-          </Link>
-          <span className="ms-2 hidden rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-bold text-[var(--teal-d)] sm:inline"><T en="Doctor dashboard · demo" ar="لوحة الطبيب · تجريبية" /></span>
-          <div className="ms-auto flex items-center gap-2">
-            <LangToggle />
-            <Link href={BASE} className="am-btn am-btn-ghost !min-h-10 !px-4 !py-2 text-sm"><T en="Back to site" ar="العودة للموقع" /></Link>
-          </div>
-        </div>
-      </header>
+    <div className="bg-[var(--bg)]">
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <span className="mb-3 inline-block rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-bold text-[var(--teal-d)]"><T en="Doctor dashboard · demo" ar="لوحة الطبيب · تجريبية" /></span>
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl"><T en="Today at the clinic" ar="اليوم في العيادة" /></h1>
         <p className="mt-1 text-[var(--ink)]/65"><T en="Every booking from the website and WhatsApp assistant appears here automatically." ar="كل حجز من الموقع ومساعد واتساب يظهر هنا تلقائياً." /></p>
 
@@ -95,7 +82,7 @@ export function Dashboard() {
           ) : (
             <ul className="divide-y divide-[var(--line)]">
               {rows.map((r) => (
-                <li key={r.key} className="grid gap-3 px-5 py-4 sm:grid-cols-[150px_1fr_auto] sm:items-center">
+                <li key={r.key} className="grid grid-cols-1 gap-3 px-5 py-4 sm:grid-cols-[150px_1fr_auto] sm:items-center">
                   <div>
                     <p className="font-bold">{fmtTime(r.time, lang)}</p>
                     <p className="text-sm text-[var(--ink)]/60">{fmtDay(parseDay(r.day), lang)}</p>
@@ -133,7 +120,7 @@ export function Dashboard() {
         <p className="mt-6 text-center text-xs text-[var(--ink)]/50">
           <T en={`Demo only. Sample rows are made up; your own test bookings are stored in this browser. Clinic phone: ${CLINIC.phone}.`} ar={`عرض تجريبي فقط. الصفوف النموذجية وهمية، وحجوزاتك التجريبية محفوظة في هذا المتصفح. هاتف العيادة: ${CLINIC.phone}.`} />
         </p>
-      </main>
+      </div>
     </div>
   );
 }

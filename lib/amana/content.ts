@@ -218,3 +218,79 @@ export function statusNow(now: Date): { open: boolean } {
 }
 
 export const waLink = (text: string) => `https://wa.me/${CLINIC.wa}?text=${encodeURIComponent(text)}`;
+
+// Sample "what to expect" content for each treatment page. The clinic confirms the real details.
+export const DETAILS: Record<string, { expect: L[]; q: L; a: L }> = {
+  checkup: {
+    expect: [
+      { en: "A gentle exam of your teeth, gums and bite", ar: "فحص لطيف للأسنان واللثة والإطباق" },
+      { en: "Scaling and polishing to remove plaque and stains", ar: "إزالة الجير والتلميع لإزالة البلاك والبقع" },
+      { en: "Simple advice to keep your smile healthy at home", ar: "نصائح بسيطة للحفاظ على صحة ابتسامتك في المنزل" },
+    ],
+    q: { en: "How often should I come?", ar: "كم مرة يجب أن أزور العيادة؟" },
+    a: { en: "Most people benefit from a check-up and cleaning every six months. Your dentist will advise what suits you.", ar: "يستفيد معظم الناس من فحص وتنظيف كل ستة أشهر. وسينصحك طبيبك بما يناسبك." },
+  },
+  whitening: {
+    expect: [
+      { en: "A quick check that whitening is right for your teeth", ar: "فحص سريع للتأكد من ملاءمة التبييض لأسنانك" },
+      { en: "Protection for your gums, then the whitening gel", ar: "حماية اللثة ثم تطبيق جل التبييض" },
+      { en: "A brighter smile in about an hour", ar: "ابتسامة أكثر إشراقاً خلال ساعة تقريباً" },
+    ],
+    q: { en: "Is whitening safe?", ar: "هل التبييض آمن؟" },
+    a: { en: "When done by a dentist after an exam, it is considered safe. Some people feel temporary sensitivity.", ar: "عند إجرائه لدى طبيب بعد الفحص يُعد آمناً. قد يشعر بعض الناس بحساسية مؤقتة." },
+  },
+  fillings: {
+    expect: [
+      { en: "Numbing so you feel comfortable", ar: "تخدير ليكون الإجراء مريحاً" },
+      { en: "Removal of decay and a tooth-coloured filling", ar: "إزالة التسوس وحشوة بلون السن" },
+      { en: "Shaping and polishing so it feels natural", ar: "تشكيل وتلميع ليبدو طبيعياً" },
+    ],
+    q: { en: "Will it hurt?", ar: "هل سيؤلم؟" },
+    a: { en: "Local anaesthetic keeps the treatment comfortable. You may feel mild tenderness afterwards.", ar: "التخدير الموضعي يجعل العلاج مريحاً. وقد تشعر بحساسية بسيطة بعده." },
+  },
+  rootcanal: {
+    expect: [
+      { en: "An X-ray and numbing to start", ar: "أشعة وتخدير في البداية" },
+      { en: "Cleaning the infected nerve space inside the tooth", ar: "تنظيف مساحة العصب المصاب داخل السن" },
+      { en: "Sealing the tooth, usually followed by a crown", ar: "إغلاق السن وغالباً تركيب تاج بعد ذلك" },
+    ],
+    q: { en: "Is a root canal painful?", ar: "هل علاج العصب مؤلم؟" },
+    a: { en: "It is done under local anaesthetic and usually relieves the pain you came in with.", ar: "يُجرى تحت التخدير الموضعي وغالباً يخفف الألم الذي جئت بسببه." },
+  },
+  braces: {
+    expect: [
+      { en: "A consultation with photos and scans of your teeth", ar: "استشارة مع صور ومسح لأسنانك" },
+      { en: "A treatment plan and timeline explained clearly", ar: "خطة علاج وجدول زمني موضحان بوضوح" },
+      { en: "Regular visits to check progress", ar: "زيارات منتظمة لمتابعة التقدم" },
+    ],
+    q: { en: "How long does treatment take?", ar: "كم تستغرق مدة العلاج؟" },
+    a: { en: "It depends on your case, often between 6 and 24 months. Your dentist gives you a clear estimate.", ar: "يعتمد على حالتك، وغالباً بين 6 و24 شهراً. وسيعطيك طبيبك تقديراً واضحاً." },
+  },
+  implants: {
+    expect: [
+      { en: "A scan to check bone and plan the implant", ar: "مسح للتحقق من العظم وتخطيط الزرعة" },
+      { en: "Placing the implant, then time to heal", ar: "وضع الزرعة ثم فترة للشفاء" },
+      { en: "A natural-looking crown fitted on top", ar: "تركيب تاج بمظهر طبيعي فوقها" },
+    ],
+    q: { en: "Am I suitable for an implant?", ar: "هل أنا مناسب للزراعة؟" },
+    a: { en: "Most healthy adults are. A consultation and scan confirm it for you.", ar: "معظم البالغين الأصحاء مناسبون. والاستشارة والمسح يؤكدان ذلك لك." },
+  },
+  kids: {
+    expect: [
+      { en: "A calm, friendly first visit with no rush", ar: "زيارة أولى هادئة ولطيفة دون استعجال" },
+      { en: "A gentle check and a fun lesson on brushing", ar: "فحص لطيف ودرس ممتع عن تنظيف الأسنان" },
+      { en: "Fluoride and sealants to protect growing teeth", ar: "الفلورايد والسدادات لحماية الأسنان النامية" },
+    ],
+    q: { en: "When should my child first visit?", ar: "متى يجب أن يزور طفلي العيادة لأول مرة؟" },
+    a: { en: "Around the first birthday, or when the first tooth appears, is a good time.", ar: "حوالي عيد ميلاده الأول أو عند ظهور أول سن وقت مناسب." },
+  },
+  emergency: {
+    expect: [
+      { en: "We ask a few questions to understand how urgent it is", ar: "نطرح بعض الأسئلة لفهم مدى الاستعجال" },
+      { en: "The earliest available slot, often the same day", ar: "أقرب موعد متاح، وغالباً في نفس اليوم" },
+      { en: "Pain relief first, then a clear plan", ar: "تخفيف الألم أولاً ثم خطة واضحة" },
+    ],
+    q: { en: "What counts as an emergency?", ar: "ما الذي يُعد حالة طارئة؟" },
+    a: { en: "Severe pain, swelling, bleeding or a broken or knocked-out tooth. For swelling that affects breathing, go to the nearest emergency room.", ar: "ألم شديد أو تورم أو نزيف أو سن مكسور أو مخلوع. وللتورم الذي يؤثر على التنفس توجه لأقرب طوارئ." },
+  },
+};

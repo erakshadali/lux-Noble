@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
 import { LangShell } from "@/components/amana/AmanaLang";
 import { ChatLauncher } from "@/components/amana/ChatAssistant";
+import { DemoBanner, Footer, Header } from "@/components/amana/Sections";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-am", subsets: ["latin"], display: "swap" });
 const cairo = Cairo({ variable: "--font-am-ar", subsets: ["arabic", "latin"], display: "swap" });
@@ -17,7 +18,10 @@ export const viewport: Viewport = { themeColor: "#0a6e6b", width: "device-width"
 export default function AmanaLayout({ children }: { children: React.ReactNode }) {
   return (
     <LangShell className={`am ${jakarta.variable} ${cairo.variable} min-h-dvh`}>
-      {children}
+      <DemoBanner />
+      <Header />
+      <main>{children}</main>
+      <Footer />
       <ChatLauncher />
     </LangShell>
   );

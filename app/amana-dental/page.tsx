@@ -1,22 +1,14 @@
-import { BookingSection } from "@/components/amana/BookingForm";
-import { AssistantShowcase, DemoBanner, FinalCta, Footer, Header, Hero, HowItWorks, Treatments, TrustStrip, Visit } from "@/components/amana/Sections";
+import { AssistantTeaser, FinalCta, Hero, HowItWorks, Treatments, TrustStrip } from "@/components/amana/Sections";
 
 export default function AmanaHome() {
   return (
     <>
-      <DemoBanner />
-      <Header />
-      <main>
-        <Hero />
-        <TrustStrip />
-        <Treatments />
-        <AssistantShowcase />
-        <HowItWorks />
-        <BookingSection />
-        <Visit />
-        <FinalCta />
-      </main>
-      <Footer />
+      <Hero />
+      <TrustStrip />
+      <Treatments limit={4} />
+      <AssistantTeaser />
+      <HowItWorks />
+      <div className="pt-16 sm:pt-24"><FinalCta /></div>
     </>
   );
 }

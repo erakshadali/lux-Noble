@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { greet, labelOf, respond, type Msg, type Reply, type State } from "@/lib/amana/assistant";
 import { addBooking, getBookings, takenSet } from "@/lib/amana/bookings";
@@ -192,6 +193,7 @@ export function ChatAssistant({
 // Floating button + chat window shown on every page.
 export function ChatLauncher() {
   const lang = useLang();
+  const onAssistantPage = (usePathname() ?? "").endsWith("/assistant");
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [trigger, setTrigger] = useState<Trigger>(null);
@@ -230,6 +232,8 @@ export function ChatLauncher() {
       document.body.style.overflow = prev;
     };
   }, [open]);
+
+  if (onAssistantPage) return null;
 
   return (
     <>

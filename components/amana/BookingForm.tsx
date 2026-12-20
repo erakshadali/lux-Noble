@@ -37,12 +37,8 @@ export function BookingSection() {
   const [done, setDone] = useState<Booking | null>(null);
 
   useEffect(() => {
-    const onPick = (e: Event) => {
-      const id = (e as CustomEvent<{ id: string }>).detail?.id;
-      if (id && treatmentById(id)) setService(id);
-    };
-    window.addEventListener("amana:select-service", onPick);
-    return () => window.removeEventListener("amana:select-service", onPick);
+    const id = new URLSearchParams(window.location.search).get("service");
+    if (id && treatmentById(id)) setService(id);
   }, []);
 
   const days = useMemo(() => (now ? nextOpenDays(now, 10) : []), [now]);
@@ -91,17 +87,10 @@ export function BookingSection() {
   const svc = treatmentById(service);
 
   return (
-    <section id="book" className="scroll-mt-24 px-5 py-16 sm:px-6 sm:py-24">
+    <section className="px-5 pb-16 pt-2 sm:px-6 sm:pb-24">
       <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="am-eyebrow"><T en="Book online" ar="احجز عبر الإنترنت" /></p>
-          <h2 className="am-h2"><T en="Choose a time that suits you" ar="اختر الوقت المناسب لك" /></h2>
-          <p className="mt-3 text-[var(--ink)]/70">
-            <T en="Pick a treatment, a day and a time. You'll get a confirmation and a reminder on WhatsApp." ar="اختر العلاج واليوم والوقت. ستصلك رسالة تأكيد وتذكير على واتساب." />
-          </p>
-        </div>
 
-        <div className="mt-10 grid overflow-hidden rounded-[2rem] border border-[var(--line)] bg-white shadow-[0_30px_80px_-40px_rgba(11,42,53,0.35)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid grid-cols-1 overflow-hidden rounded-[2rem] border border-[var(--line)] bg-white shadow-[0_30px_80px_-40px_rgba(11,42,53,0.35)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <aside className="am-grad relative overflow-hidden p-7 text-white sm:p-9">
             <div className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-20 -start-10 h-56 w-56 rounded-full bg-white/10" />
@@ -230,7 +219,7 @@ export function BookingSection() {
                   {errors.time && <p className="am-err">{errors.time}</p>}
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="am-name" className="am-label"><T en="4. Your name" ar="٤. اسمك" /></label>
                     <input id="am-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-invalid={!!errors.name} placeholder={t("Full name", "الاسم الكامل")} className={field} />
