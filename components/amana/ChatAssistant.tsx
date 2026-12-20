@@ -193,7 +193,9 @@ export function ChatAssistant({
 // Floating button + chat window shown on every page.
 export function ChatLauncher() {
   const lang = useLang();
-  const onAssistantPage = (usePathname() ?? "").endsWith("/assistant");
+  const pathname = usePathname() ?? "";
+  const onAssistantPage = pathname.endsWith("/assistant");
+  const onBookPage = pathname.endsWith("/book");
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [trigger, setTrigger] = useState<Trigger>(null);
@@ -271,7 +273,7 @@ export function ChatLauncher() {
           setNudge(false);
         }}
         aria-label={open ? (lang === "ar" ? "إغلاق المساعد" : "Close assistant") : lang === "ar" ? "افتح المساعد" : "Open assistant"}
-        className={`am-launch fixed bottom-5 end-5 z-[60] grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#15b3ab] to-[#0a6e6b] text-white shadow-[0_12px_30px_-8px_rgba(10,110,107,0.7)] transition hover:scale-105 active:scale-95 ${open ? "max-sm:hidden" : ""}`}
+        className={`am-launch fixed bottom-5 end-5 z-[60] grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#15b3ab] to-[#0a6e6b] text-white shadow-[0_12px_30px_-8px_rgba(10,110,107,0.7)] transition hover:scale-105 active:scale-95 ${open || onBookPage ? "max-sm:hidden" : ""}`}
       >
         <Icon name={open ? "close" : "chat"} className="h-7 w-7" />
       </button>

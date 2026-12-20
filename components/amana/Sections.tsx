@@ -21,8 +21,9 @@ const NAV = [
 const BOOK = `${BASE}/book`;
 
 export function DemoBanner() {
+  const onBook = (usePathname() ?? "").endsWith("/book");
   return (
-    <div className="bg-[var(--navy)] px-4 py-2 text-center text-xs font-medium leading-snug text-white/90 sm:text-sm">
+    <div className={`bg-[var(--navy)] ${onBook ? "hidden sm:block" : ""} px-4 py-2 text-center text-xs font-medium leading-snug text-white/90 sm:text-sm`}>
       <T
         en="Demo prepared for Amana Dental by Akshad (Onwebsite). Prices, hours and treatments are samples until you confirm them."
         ar="نسخة تجريبية أعدها أكشاد (Onwebsite) لعيادة أمانة. الأسعار والمواعيد والعلاجات نموذجية حتى تؤكدوها."
