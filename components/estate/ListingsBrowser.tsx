@@ -73,8 +73,8 @@ export default function ListingsBrowser({ limit, persist = false }: { limit?: nu
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:grid-cols-3 lg:grid-cols-7">
-        <input className={input + " col-span-2"} placeholder={t("Search area, title or ref", "ابحث بالمنطقة أو العنوان أو الرقم المرجعي")} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-7">
+        <input className={input + " col-span-full min-[360px]:col-span-2"} placeholder={t("Search area, title or ref", "ابحث بالمنطقة أو العنوان أو الرقم المرجعي")} value={q} onChange={(e) => setQ(e.target.value)} />
         <select className={input} value={purpose} onChange={(e) => setPurpose(e.target.value)} aria-label={t("Buy or rent", "شراء أو إيجار")}>
           <option value="">{t("Buy or rent", "شراء أو إيجار")}</option><option value="Buy">{t("Buy", "شراء")}</option><option value="Rent">{t("Rent", "إيجار")}</option>
         </select>

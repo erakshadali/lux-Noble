@@ -73,7 +73,7 @@ export default function EstateHome({ biz }: { biz: Biz }) {
         <Reveal>
           <div className="mb-6 flex items-end justify-between">
             <h2 className="font-[family-name:var(--font-cormorant)] text-4xl font-semibold"><T en="Featured properties" ar="عقارات مميزة" /><span className="ln-line" /></h2>
-            <Link href={`${biz.base}/properties`} className="text-sm text-[var(--gold)] hover:underline"><T en="View all" ar="عرض الكل" /></Link>
+            <Link href={`${biz.base}/properties`} className="ml-3 shrink-0 whitespace-nowrap text-sm text-[var(--gold)] hover:underline"><T en="View all" ar="عرض الكل" /></Link>
           </div>
         </Reveal>
         <Suspense fallback={null}><ListingsBrowser limit={6} /></Suspense>

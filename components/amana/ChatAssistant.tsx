@@ -1,0 +1,276 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { greet, labelOf, respond, type Msg, type Reply, type State } from "@/lib/amana/assistant";
+import { addBooking, getBookings, takenSet } from "@/lib/amana/bookings";
+import { CLINIC, fmtDayLong, fmtTime, parseDay, treatmentById, type Lang } from "@/lib/amana/content";
+import { useLang } from "./AmanaLang";
+import { Icon, Logo } from "./Icon";
+
+type Item = Msg & { id: number };
+let uid = 0;
+const withId = (m: Msg): Item => ({ ...m, id: ++uid });
+
+export type Trigger = { cmd?: string; n: number } | null;
+
+function BookingTicket({ msg, lang }: { msg: Msg; lang: Lang }) {
+  const b = msg.booking!;
+  const t = treatmentById(b.service);
+  return (
+    <div className="mt-2 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--mint)]/60 text-[13px] text-[var(--ink)]">
+      <div className="flex items-center justify-between bg-[var(--teal)] px-3 py-1.5 text-white">
+        <span className="font-semibold">{lang === "ar" ? "تأكيد الحجز" : "Booking confirmed"}</span>
+        <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-bold tracking-wider" dir="ltr">{b.ref}</span>
+      </div>
+      <div className="space-y-1 px-3 py-2">
+        <p className="font-semibold">{t?.name[lang]}</p>
+        <p className="flex items-center gap-1.5 text-[var(--ink)]/75"><Icon name="calendar" className="h-4 w-4" />{fmtDayLong(parseDay(b.day), lang)}</p>
+        <p className="flex items-center gap-1.5 text-[var(--ink)]/75"><Icon name="clock" className="h-4 w-4" />{fmtTime(b.time, lang)}</p>
+      </div>
+    </div>
+  );
+}
+
+export function ChatAssistant({
+  variant,
+  onClose,
+  trigger = null,
+}: {
+  variant: "floating" | "embedded";
+  onClose?: () => void;
+  trigger?: Trigger;
+}) {
+  const lang = useLang();
+  const [items, setItems] = useState<Item[]>(() => greet(lang).msgs.map(withId));
+  const [typing, setTyping] = useState(false);
+  const [text, setText] = useState("");
+  const stRef = useRef<State>({ lang, flow: null });
+  const alive = useRef(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [items, typing]);
+
+  const play = useCallback((reply: Reply) => {
+    stRef.current = reply.state;
+    if (reply.booking) addBooking(reply.booking);
+    busy.current = true;
+    setTyping(true);
+    let delay = 0;
+    reply.msgs.forEach((m, i) => {
+      delay += i === 0 ? 650 : 950;
+      window.setTimeout(() => {
+        if (!alive.current) return;
+        setItems((p) => [...p, withId(m)]);
+        if (i === reply.msgs.length - 1) {
+          setTyping(false);
+          busy.current = false;
+        }
+      }, delay);
+    });
+  }, []);
+
+  const send = useCallback(
+    (value: string, label?: string) => {
+      const v = value.trim();
+      if (!v || busy.current) return;
+      setItems((p) => [...p, withId({ from: "user", text: label ?? labelOf(v, stRef.current.lang) })]);
+      setText("");
+      play(respond(v, stRef.current, { now: new Date(), taken: takenSet(getBookings()) }));
+    },
+    [play],
+  );
+
+  // Commands sent from buttons elsewhere on the page ("Book now", "Chat with the assistant").
+  const lastTrigger = useRef<number>(0);
+  useEffect(() => {
+    if (!trigger?.cmd || trigger.n === lastTrigger.current) return;
+    lastTrigger.current = trigger.n;
+    send(trigger.cmd);
+  }, [trigger, send]);
+
+  const last = items[items.length - 1];
+  const showQuick = !typing && last?.from === "bot" && last.quick?.length;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-[#efeae2]">
+      <div className="flex shrink-0 items-center gap-3 bg-gradient-to-r from-[#0a6e6b] to-[#0f8f8b] px-4 py-3 text-white">
+        <div className="relative">
+          <Logo className="h-10 w-10 rounded-xl ring-2 ring-white/30" />
+          <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#0a6e6b] bg-[#4ade80]" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-bold leading-tight">{lang === "ar" ? "مساعد أمانة" : "Amana Assistant"}</p>
+          <p className="truncate text-xs text-white/80">{lang === "ar" ? "متصل · يرد فوراً" : "Online · replies instantly"}</p>
+        </div>
+        {onClose && (
+          <button type="button" onClick={onClose} aria-label={lang === "ar" ? "إغلاق" : "Close"} className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-white/15">
+            <Icon name="close" />
+          </button>
+        )}
+      </div>
+
+      <div ref={scroller} className="am-chat-bg min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-4" aria-live="polite">
+        <p className="mx-auto w-fit rounded-full bg-white/80 px-3 py-1 text-[11px] text-[var(--ink)]/60 shadow-sm">
+          {lang === "ar" ? "مساعد تجريبي · تفاصيل العيادة نموذجية" : "Demo assistant · sample clinic details"}
+        </p>
+        {items.map((m) => {
+          const mine = m.from === "user";
+          return (
+            <div key={m.id} className={`am-pop flex ${mine ? "justify-end" : "justify-start"}`}>
+              <div className={`max-w-[86%] rounded-2xl px-3.5 py-2 text-[14.5px] leading-relaxed shadow-sm ${mine ? "rounded-ee-md bg-[#d9fdd3] text-[#111b21]" : "rounded-es-md bg-white text-[#111b21]"}`}>
+                <p className="whitespace-pre-line" dir="auto">{m.text}</p>
+                {m.booking && <BookingTicket msg={m} lang={lang} />}
+                {m.links && (
+                  <div className="mt-2 flex flex-col gap-1.5">
+                    {m.links.map((l) => (
+                      <a key={l.href} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--teal)] px-3 py-2 text-center text-[13px] font-semibold text-white transition hover:bg-[var(--teal-d)]">
+                        <Icon name={l.href.includes("wa.me") ? "whatsapp" : l.href.startsWith("tel:") ? "phone" : "pin"} className="h-4 w-4 shrink-0" />
+                        {l.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {typing && (
+          <div className="flex justify-start">
+            <div className="am-typing flex gap-1 rounded-2xl rounded-es-md bg-white px-4 py-3 shadow-sm" aria-label="typing">
+              <span /><span /><span />
+            </div>
+          </div>
+        )}
+        {showQuick ? (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {last.quick!.map((q) => (
+              <button key={q.value} type="button" onClick={() => send(q.value, q.label)} className="rounded-full border border-[var(--teal)]/40 bg-white px-3.5 py-2 text-[13px] font-semibold text-[var(--teal-d)] shadow-sm transition hover:bg-[var(--teal)] hover:text-white active:scale-95">
+                {q.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(text);
+        }}
+        className="flex shrink-0 items-center gap-2 border-t border-black/5 bg-[#f7f5f2] px-3 py-2.5"
+      >
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          dir="auto"
+          enterKeyHint="send"
+          autoComplete="off"
+          aria-label={lang === "ar" ? "اكتب رسالتك" : "Type your message"}
+          placeholder={lang === "ar" ? "اكتب رسالتك…" : "Type a message…"}
+          className="min-w-0 flex-1 rounded-full border border-black/10 bg-white px-4 py-2.5 text-base text-[#111b21] outline-none transition placeholder:text-black/40 focus:border-[var(--teal)] focus:ring-2 focus:ring-[var(--teal)]/20"
+        />
+        <button type="submit" disabled={!text.trim() || typing} aria-label={lang === "ar" ? "إرسال" : "Send"} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--teal)] text-white transition enabled:hover:bg-[var(--teal-d)] disabled:opacity-40">
+          <Icon name="send" className="h-5 w-5 rtl:-scale-x-100" />
+        </button>
+      </form>
+      {variant === "floating" && <p className="sr-only">{CLINIC.name}</p>}
+    </div>
+  );
+}
+
+// Floating button + chat window shown on every page.
+export function ChatLauncher() {
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [trigger, setTrigger] = useState<Trigger>(null);
+  const [nudge, setNudge] = useState(false);
+  const count = useRef(0);
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const cmd = (e as CustomEvent<{ cmd?: string }>).detail?.cmd;
+      setMounted(true);
+      setOpen(true);
+      setNudge(false);
+      if (cmd) setTrigger({ cmd, n: ++count.current });
+    };
+    window.addEventListener("amana:open-chat", onOpen);
+    const t = window.setTimeout(() => setNudge(true), 5000);
+    return () => {
+      window.removeEventListener("amana:open-chat", onOpen);
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Stop the page behind the chat scrolling on phones.
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 639px)").matches) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  return (
+    <>
+      {mounted && (
+        <div
+          role="dialog"
+          aria-label={lang === "ar" ? "مساعد أمانة" : "Amana assistant"}
+          aria-hidden={!open}
+          className={`am-sheet fixed inset-0 z-[70] flex flex-col overflow-hidden bg-white shadow-2xl sm:inset-auto sm:bottom-24 sm:end-5 sm:h-[640px] sm:max-h-[calc(100dvh-7.5rem)] sm:w-[400px] sm:rounded-3xl sm:border sm:border-black/10 ${open ? "" : "hidden"}`}
+          style={{ height: undefined }}
+        >
+          <ChatAssistant key={lang} variant="floating" onClose={() => setOpen(false)} trigger={trigger} />
+        </div>
+      )}
+
+      {!open && nudge && (
+        <button
+          type="button"
+          onClick={() => {
+            setMounted(true);
+            setOpen(true);
+            setNudge(false);
+          }}
+          className="am-pop fixed bottom-24 end-5 z-[60] hidden max-w-[240px] rounded-2xl rounded-ee-sm bg-white px-4 py-3 text-start text-sm font-medium text-[var(--ink)] shadow-xl ring-1 ring-black/5 sm:block"
+        >
+          {lang === "ar" ? "👋 اسألني عن العلاجات أو احجز موعدك في 30 ثانية" : "👋 Ask me about treatments or book in 30 seconds"}
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={() => {
+          setMounted(true);
+          setOpen((o) => !o);
+          setNudge(false);
+        }}
+        aria-label={open ? (lang === "ar" ? "إغلاق المساعد" : "Close assistant") : lang === "ar" ? "افتح المساعد" : "Open assistant"}
+        className={`am-launch fixed bottom-5 end-5 z-[60] grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#15b3ab] to-[#0a6e6b] text-white shadow-[0_12px_30px_-8px_rgba(10,110,107,0.7)] transition hover:scale-105 active:scale-95 ${open ? "max-sm:hidden" : ""}`}
+      >
+        <Icon name={open ? "close" : "chat"} className="h-7 w-7" />
+      </button>
+    </>
+  );
+}
