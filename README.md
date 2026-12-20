@@ -1,6 +1,7 @@
 # Lux & Noble
 
 **Live site:** https://onwebsite-demos.vercel.app/lux-noble
+**Amana Dental demo (site + AI assistant + dashboard):** https://onwebsite-demos.vercel.app/amana-dental
 
 ---
 
