@@ -38,8 +38,8 @@ export type Msg = {
 type Step = "service" | "day" | "time" | "name" | "phone" | "confirm";
 export type Flow = null | { step: Step; svc?: string; day?: string; time?: string; name?: string; phone?: string };
 export type State = { lang: Lang; flow: Flow };
-export type Reply = { msgs: Msg[]; state: State; booking?: Booking };
-export type Ctx = { now: Date; taken: Set<string> };
+export type Reply = { msgs: Msg[]; state: State; booking?: Booking; askAi?: boolean };
+export type Ctx = { now: Date; taken: Set<string>; ai?: boolean };
 
 const tx = (lang: Lang, en: string, ar: string) => (lang === "ar" ? ar : en);
 const bot = (text: string, extra: Partial<Msg> = {}): Msg => ({ from: "bot", text, ...extra });
@@ -47,7 +47,7 @@ const bot = (text: string, extra: Partial<Msg> = {}): Msg => ({ from: "bot", tex
 const TOKEN = /^(cmd|svc|day|time):/;
 const isArabic = (s: string) => /[\u0600-\u06FF]/.test(s);
 
-const menu = (lang: Lang): Quick[] => [
+export const menu = (lang: Lang): Quick[] => [
   { label: tx(lang, "Book appointment", "احجز موعداً"), value: "cmd:book" },
   { label: tx(lang, "Treatments & prices", "العلاجات والأسعار"), value: "cmd:treatments" },
   { label: tx(lang, "Opening hours", "مواعيد العمل"), value: "cmd:hours" },
@@ -396,6 +396,17 @@ export function respond(raw: string, st: State, ctx: Ctx): Reply {
   const wantsPrice = has(/\b(price|prices|cost|how much|fees?|rates?|charge|omr)\b/i, /(سعر|اسعار|أسعار|كم|تكلفة|بكم|كلفة|تكاليف)/);
 
   if (wantsBook) return startBooking(lang, ctx, treat?.id);
+
+  // The real AI answers open questions (booking, hours, location, emergencies and the doctor hand-off stay rule-based).
+  if (
+    ctx.ai &&
+    !has(/^(hi|hello|hey|hii+|salam|assalam|good (morning|afternoon|evening))\b/i, /(مرحبا|مرحباً|السلام|اهلا|أهلا|هلا|صباح|مساء)/) &&
+    !has(/\b(thanks?|thank you|thx|shukran)\b/i, /(شكرا|شكراً|مشكور|يعطيك|جزاك)/) &&
+    !has(/\b(where|location|address|map|directions?|find you)\b/i, /(وين|اين|أين|موقع|الموقع|عنوان|خريطة)/) &&
+    !has(/\b(doctor|dentist|human|person|speak|talk|call me|someone)\b/i, /(دكتور|طبيب|موظف|اتكلم|أتكلم|اكلم|أكلم|شخص)/) &&
+    !/^(arabic|عربي|عربية|english|انجليزي|إنجليزي|انجليزية)$/i.test(input)
+  )
+    return { state, msgs: [], askAi: true };
 
   if (treat) {
     return {

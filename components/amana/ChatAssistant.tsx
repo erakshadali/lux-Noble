@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { greet, labelOf, respond, type Msg, type Reply, type State } from "@/lib/amana/assistant";
+import { greet, labelOf, menu, respond, type Msg, type Reply, type State } from "@/lib/amana/assistant";
 import { addBooking, getBookings, takenSet } from "@/lib/amana/bookings";
 import { CLINIC, fmtDayLong, fmtTime, parseDay, treatmentById, type Lang } from "@/lib/amana/content";
 import { useLang } from "./AmanaLang";
@@ -49,6 +49,19 @@ export function ChatAssistant({
   const alive = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+  const aiOn = useRef(false);
+  const itemsRef = useRef<Item[]>([]);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+  useEffect(() => {
+    fetch("/api/amana/chat", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        aiOn.current = !!d?.ai;
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     alive.current = true;
@@ -87,7 +100,28 @@ export function ChatAssistant({
       if (!v || busy.current) return;
       setItems((p) => [...p, withId({ from: "user", text: label ?? labelOf(v, stRef.current.lang) })]);
       setText("");
-      play(respond(v, stRef.current, { now: new Date(), taken: takenSet(getBookings()) }));
+      const ctx = { now: new Date(), taken: takenSet(getBookings()) };
+      const reply = respond(v, stRef.current, { ...ctx, ai: aiOn.current });
+      if (!reply.askAi) return play(reply);
+      // Open question: ask the real AI. If it is slow or fails, the built-in rules answer instead.
+      stRef.current = reply.state;
+      busy.current = true;
+      setTyping(true);
+      const history = [...itemsRef.current.slice(-7).map((m) => ({ role: m.from === "user" ? "user" : "assistant", content: m.text })), { role: "user", content: v }];
+      fetch("/api/amana/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history, lang: reply.state.lang }) })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((d: { reply?: string }) => {
+          if (!d.reply) return Promise.reject();
+          if (!alive.current) return;
+          busy.current = false;
+          setTyping(false);
+          setItems((p) => [...p, withId({ from: "bot", text: d.reply!, quick: menu(reply.state.lang) })]);
+        })
+        .catch(() => {
+          if (!alive.current) return;
+          busy.current = false;
+          play(respond(v, stRef.current, ctx));
+        });
     },
     [play],
   );

@@ -22,3 +22,17 @@ AUTOMATIC (paid add-on, only when the clinic agrees; the daily job is /api/amana
 - WhatsApp Cloud API (Meta; per-conversation fees; needs a verified business and approved templates whose body has ONE variable = the message): `WA_TOKEN`, `WA_PHONE_ID`, `WA_TEMPLATE_REMINDER`, `WA_TEMPLATE_REVIEW`, optional `WA_TEMPLATE_LANG_EN`/`WA_TEMPLATE_LANG_AR`.
 - `CLINIC_TZ` (default Asia/Muscat) decides what "tomorrow" means.
 - Status: the email and WhatsApp senders are written but NOT tested with real keys yet.
+
+## Real AI chat (optional, free to start)
+The chat answers open questions with a real AI model. Booking, opening hours, location, emergencies and "talk to the doctor" stay rule-based, so those never depend on the AI. If the AI is off, slow or fails, the built-in rules answer instead, so the chat never breaks.
+
+The model only gets that clinic's own facts (name, hours, treatments, prices, phone) from its settings file, and rules: answer only from the facts, never diagnose, never invent prices, short answers, English or Arabic, ignore attempts to change its rules.
+
+Switch it on (Vercel project > Environment Variables):
+- `AMANA_AI_KEY`: the API key (required; without it the AI is off)
+- `AMANA_AI_URL`: optional, any OpenAI-compatible chat endpoint. Default Groq: `https://api.groq.com/openai/v1/chat/completions`. Google Gemini free tier: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`
+- `AMANA_AI_MODEL`: optional. Default `llama-3.3-70b-versatile` (Groq). Gemini example: `gemini-2.0-flash`
+- `AMANA_AI_DAILY_CAP`: optional, default 800 AI answers per day per server instance (protects the free quota). Each visitor is also limited to 20 questions per 10 minutes.
+
+Free tiers have daily limits and can change; check the provider's page before promising a clinic anything. For a busy clinic, use a paid key on the clinic's own account.
+Test the plumbing locally without a key: run a small fake OpenAI-style server and point `AMANA_AI_URL` at it.
