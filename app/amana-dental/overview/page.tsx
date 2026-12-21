@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { T } from "@/components/amana/AmanaLang";
 import { Icon, type AmIcon } from "@/components/amana/Icon";
 import { Reveal } from "@/components/amana/Reveal";
 import { PageHeader } from "@/components/amana/Sections";
-import { BASE } from "@/lib/amana/content";
+import { BASE, CLINIC } from "@/lib/amana/content";
 
-export const metadata: Metadata = { title: "For Amana Dental | What you get", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: `For ${CLINIC.name} | What you get`, robots: { index: false, follow: false } };
 
 type Item = { icon: AmIcon; en: [string, string]; ar: [string, string] };
 
@@ -35,10 +36,11 @@ const NEED: { en: string; ar: string }[] = [
 ];
 
 export default function Page() {
+  if (!CLINIC.demo) notFound(); // this page is the sales guide for the demo, not part of a clinic's real site
   return (
     <>
       <PageHeader
-        eyebrow={<T en="For Amana Dental" ar="لعيادة أمانة" />}
+        eyebrow={<T en={`For ${CLINIC.name}`} ar={`لـ${CLINIC.nameAr}`} />}
         title={<T en="Fewer missed calls. A fuller calendar." ar="مكالمات فائتة أقل. جدول مواعيد أكثر امتلاءً." />}
         desc={<T en="This is a short guide to what you get, how it works, and what happens next. Everything you see in this demo is already working." ar="هذا دليل قصير لما ستحصلون عليه وكيف يعمل وما الخطوة التالية. كل ما تشاهدونه في هذا العرض يعمل فعلاً." />}
       />

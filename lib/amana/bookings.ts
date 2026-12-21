@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { setRealCalendar, type Lang } from "./content";
+import { CLINIC, setRealCalendar, type Lang } from "./content";
 
 // Bookings store.
 //  - Server mode (a database is configured): bookings are saved on the server and polled, so the clinic dashboard updates by itself.
@@ -166,7 +166,7 @@ export function makeRef() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
   for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return `AMD-${s}`;
+  return `${CLINIC.refPrefix}-${s}`;
 }
 
 export function takenSet(list: Booking[]) {

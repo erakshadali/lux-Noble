@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useBookings, useMode } from "@/lib/amana/bookings";
 import { useNow } from "@/lib/amana/clock";
-import { CLINIC, fmtWeekday, treatmentById } from "@/lib/amana/content";
+import { CLINIC, fmtWeekday, money, treatmentById } from "@/lib/amana/content";
 import { buildReport, monthOf, sampleBookings, shiftMonth, type Report as R } from "@/lib/amana/report";
 import { T, useLang } from "./AmanaLang";
 import { LoginGate } from "./Dashboard";
@@ -50,7 +50,7 @@ export function Report() {
     { icon: "clock", en: "Booked after closing", ar: "حجز بعد الإغلاق", v: String(data.afterHours) },
     { icon: "bell", en: "Reminders sent", ar: "تذكيرات مرسلة", v: String(data.reminders) },
     { icon: "star", en: "Review requests", ar: "طلبات تقييم", v: String(data.reviewAsks) },
-    { icon: "chart", en: "Est. value of visits", ar: "قيمة الزيارات (تقديرية)", v: `OMR ${data.estValue}` },
+    { icon: "chart", en: "Est. value of visits", ar: "قيمة الزيارات (تقديرية)", v: money(data.estValue, lang) },
   ];
   const text = lang === "ar"
     ? `${CLINIC.name} - تقرير ${label}\nالمواعيد: ${data.received} | المكتملة: ${data.completed} | بعد الإغلاق: ${data.afterHours} | التذكيرات: ${data.reminders} | طلبات التقييم: ${data.reviewAsks}`
@@ -135,7 +135,7 @@ export function Report() {
         </div>
 
         <p className="mt-6 text-center text-xs text-[var(--ink)]/50">
-          <T en="Numbers come from your own bookings. “Est. value” adds the starting price of each completed visit, so the real amount can be higher or lower. Booked-after-closing uses Muscat time and your opening hours." ar="الأرقام من حجوزاتكم الفعلية. «القيمة التقديرية» تجمع السعر الابتدائي لكل زيارة مكتملة، لذا قد يختلف المبلغ الفعلي. «بعد الإغلاق» حسب توقيت مسقط وساعات عملكم." />
+          <T en="Numbers come from your own bookings. “Est. value” adds the starting price of each completed visit, so the real amount can be higher or lower. Booked-after-closing uses your clinic's local time and opening hours." ar="الأرقام من حجوزاتكم الفعلية. «القيمة التقديرية» تجمع السعر الابتدائي لكل زيارة مكتملة، لذا قد يختلف المبلغ الفعلي. «بعد الإغلاق» حسب التوقيت المحلي للعيادة وساعات عملكم." />
         </p>
       </div>
     </div>

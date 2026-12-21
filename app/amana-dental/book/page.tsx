@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { CLINIC } from "@/lib/amana/content";
 import { T } from "@/components/amana/AmanaLang";
 import { BookingSection } from "@/components/amana/BookingForm";
 import { PageHeader } from "@/components/amana/Sections";
 
-export const metadata: Metadata = { title: "Book an appointment | Amana Dental" };
+export const metadata: Metadata = { title: `Book an appointment | ${CLINIC.name}` };
 
 export default function Page() {
   return (

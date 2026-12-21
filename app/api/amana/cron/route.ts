@@ -48,12 +48,12 @@ export async function GET(req: Request) {
   if (mode() !== "clinic") return Response.json({ skipped: "not a clinic deployment" });
   const db = await getDb();
   if (!db) return Response.json({ skipped: "no database" });
-  const tz = process.env.CLINIC_TZ || "Asia/Muscat";
+  const tz = process.env.CLINIC_TZ || CLINIC.tz;
   const fmt = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
   const tomorrow = fmt(new Date(Date.now() + 86400000));
   let reminders = 0, reviews = 0;
 
-  const due = (await db("select id,name,phone,email,day,time,service,lang from amana_bookings where clinic='amana' and day=$1 and status in ('new','confirmed') and reminded_at is null", [tomorrow])).rows as unknown as Row[];
+  const due = (await db("select id,name,phone,email,day,time,service,lang from amana_bookings where clinic=$2 and day=$1 and status in ('new','confirmed') and reminded_at is null", [tomorrow, CLINIC.slug])).rows as unknown as Row[];
   for (const b of due) {
     const lang: Lang = b.lang === "ar" ? "ar" : "en";
     const text = reminderText({ ...b, lang });
@@ -61,7 +61,7 @@ export async function GET(req: Request) {
     if (ok) { await db("update amana_bookings set reminded_at=now() where id=$1", [b.id]); reminders++; }
   }
 
-  const done = (await db("select id,name,phone,email,day,time,service,lang from amana_bookings where clinic='amana' and status='done' and review_asked_at is null and day >= to_char(now() - interval '14 days','YYYY-MM-DD')")).rows as unknown as Row[];
+  const done = (await db("select id,name,phone,email,day,time,service,lang from amana_bookings where clinic=$1 and status='done' and review_asked_at is null and day >= to_char(now() - interval '14 days','YYYY-MM-DD')", [CLINIC.slug])).rows as unknown as Row[];
   for (const b of done) {
     const lang: Lang = b.lang === "ar" ? "ar" : "en";
     const text = reviewText({ ...b, lang });

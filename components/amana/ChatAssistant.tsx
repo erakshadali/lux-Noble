@@ -111,7 +111,7 @@ export function ChatAssistant({
           <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#0a6e6b] bg-[#4ade80]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-bold leading-tight">{lang === "ar" ? "مساعد أمانة" : "Amana Assistant"}</p>
+          <p className="truncate text-[15px] font-bold leading-tight">{lang === "ar" ? `مساعد ${CLINIC.nameAr}` : `${CLINIC.name} Assistant`}</p>
           <p className="truncate text-xs text-white/80">{lang === "ar" ? "متصل · يرد فوراً" : "Online · replies instantly"}</p>
         </div>
         {onClose && (
@@ -123,7 +123,7 @@ export function ChatAssistant({
 
       <div ref={scroller} className="am-chat-bg min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-4" aria-live="polite">
         <p className="mx-auto w-fit rounded-full bg-white/80 px-3 py-1 text-[11px] text-[var(--ink)]/60 shadow-sm">
-          {lang === "ar" ? "مساعد تجريبي · تفاصيل العيادة نموذجية" : "Demo assistant · sample clinic details"}
+          {CLINIC.demo ? (lang === "ar" ? "مساعد تجريبي · تفاصيل العيادة نموذجية" : "Demo assistant · sample clinic details") : lang === "ar" ? "متصل · نرد خلال ثوانٍ" : "Online · replies in seconds"}
         </p>
         {items.map((m) => {
           const mine = m.from === "user";
@@ -242,7 +242,7 @@ export function ChatLauncher() {
       {mounted && (
         <div
           role="dialog"
-          aria-label={lang === "ar" ? "مساعد أمانة" : "Amana assistant"}
+          aria-label={lang === "ar" ? `مساعد ${CLINIC.nameAr}` : `${CLINIC.name} assistant`}
           aria-hidden={!open}
           className={`am-sheet fixed inset-0 z-[70] flex flex-col overflow-hidden bg-white shadow-2xl sm:inset-auto sm:bottom-24 sm:end-5 sm:h-[640px] sm:max-h-[calc(100dvh-7.5rem)] sm:w-[400px] sm:rounded-3xl sm:border sm:border-black/10 ${open ? "" : "hidden"}`}
           style={{ height: undefined }}

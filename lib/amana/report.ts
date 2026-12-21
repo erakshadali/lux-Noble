@@ -1,5 +1,5 @@
 import type { Booking } from "./bookings";
-import { HOURS, TREATMENTS, treatmentById } from "./content";
+import { CLINIC, HOURS, TREATMENTS, treatmentById } from "./content";
 
 // Monthly report numbers, all computed from the clinic's own bookings. No invented figures.
 export type Report = {
@@ -21,7 +21,15 @@ export type Report = {
   prevReceived: number | null;
 };
 
-const TZ = "Asia/Muscat";
+const TZ = CLINIC.tz;
+
+// UTC timestamp for a wall-clock time in the clinic's timezone.
+function zonedToUtc(y: number, mo: number, d: number, h: number, mi: number): number {
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(guess));
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return guess - (Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute")) - guess);
+}
 
 export const monthOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 export function shiftMonth(m: string, by: number) {
@@ -29,7 +37,7 @@ export function shiftMonth(m: string, by: number) {
   return monthOf(new Date(y, mo - 1 + by, 1));
 }
 
-// Was the clinic closed at this moment (Muscat time)?
+// Was the clinic closed at this moment (clinic local time)?
 export function wasClosed(ms: number): boolean {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
@@ -84,15 +92,15 @@ export function sampleBookings(month: string): Booking[] {
   for (let i = 0; i < 44; i++) {
     const d = 1 + Math.floor(rnd() * 27);
     const dt = new Date(y, m - 1, d);
-    if (dt.getDay() === 5) continue; // closed Fridays
+    if ((HOURS[dt.getDay()] ?? []).length === 0) continue; // closed days
     const hh = 9 + Math.floor(rnd() * 9);
     const roll = rnd();
     const status = roll < 0.62 ? "done" : roll < 0.72 ? "noshow" : roll < 0.84 ? "cancelled" : "confirmed";
     const openHours = [9, 10, 11, 12, 16, 17, 18, 19, 20];
-    const closedHours = [22, 23, 1, 7, 14]; // Muscat time, outside opening hours
+    const closedHours = [22, 23, 1, 7, 14]; // clinic local time, outside opening hours
     const createdHour = rnd() < 0.28 ? closedHours[Math.floor(rnd() * closedHours.length)] : openHours[Math.floor(rnd() * openHours.length)];
-    let created = Date.UTC(y, m - 1, Math.max(2, d - 1 - Math.floor(rnd() * 3)), createdHour - 4, 10); // Muscat = UTC+4
-    if (new Date(created + 4 * 3600_000).getUTCDay() === 5 && createdHour < 21) created -= 86400_000; // Friday is a closed day: keep it as an 'after closing' case only at night
+    let created = zonedToUtc(y, m, Math.max(2, d - 1 - Math.floor(rnd() * 3)), createdHour, 10);
+    if (wasClosed(created) && createdHour < 21 && closedHours.indexOf(createdHour) < 0) created -= 86400_000; // keep "open hours" samples on open days
     out.push({
       id: `s${y}${m}${i}`, ref: `AMD-S${i}`, service: pool[Math.floor(rnd() * pool.length)], day: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
       time: `${String(hh).padStart(2, "0")}:00`, name: "Sample", phone: "+96890000000", createdAt: created, lang: "en",

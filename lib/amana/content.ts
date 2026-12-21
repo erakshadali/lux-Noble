@@ -2,24 +2,38 @@
 // Only the name, phone, city and Google rating are real. Everything else is SAMPLE content
 // that the clinic confirms before launch (the site says so on every page).
 
+import { ACTIVE } from "./clinics";
+
 export type Lang = "en" | "ar";
 export type L = { en: string; ar: string };
 
-export const BASE = "/amana-dental";
+// All clinic facts come from lib/amana/clinics/<slug>.ts (see ClinicConfig). Nothing clinic-specific is written below.
+export const BASE = ACTIVE.root ? "" : "/amana-dental";
 
 export const CLINIC = {
-  name: "Amana Dental",
-  legal: "Amana Modern Medical Centre LLC",
-  phone: "+968 9520 0180",
-  tel: "+96895200180",
-  wa: "96895200180",
-  city: { en: "Muscat, Oman", ar: "مسقط، سلطنة عمان" } as L,
-  rating: 4.6,
-  reviews: 19,
-  maps: "https://www.google.com/maps?cid=10418870952527076770",
-  // Replace with the clinic's real Google review link (https://search.google.com/local/writereview?placeid=...) when a clinic goes live.
-  reviewUrl: "https://www.google.com/maps?cid=10418870952527076770",
+  slug: ACTIVE.slug,
+  refPrefix: ACTIVE.refPrefix,
+  name: ACTIVE.name.en,
+  nameAr: ACTIVE.name.ar,
+  legal: ACTIVE.legal,
+  phone: ACTIVE.phone,
+  tel: `+${ACTIVE.whatsapp}`,
+  wa: ACTIVE.whatsapp,
+  phoneHint: ACTIVE.phoneHint,
+  city: ACTIVE.city as L,
+  tz: ACTIVE.timezone,
+  rating: ACTIVE.rating,
+  reviews: ACTIVE.reviews,
+  maps: ACTIVE.mapsUrl,
+  reviewUrl: ACTIVE.reviewUrl,
+  demo: ACTIVE.demo,
 };
+
+// Short city name: "Muscat" from "Muscat, Oman".
+export const cityShort = (lang: Lang) => CLINIC.city[lang].split(/[,،]/)[0].trim();
+
+// "OMR 15" in English, "15 ر.ع" in Arabic, using the clinic's currency.
+export const money = (n: number, lang: Lang) => (lang === "ar" ? `${n} ${ACTIVE.currency.ar}` : `${ACTIVE.currency.en} ${n}`);
 
 export type IconName = "tooth" | "sparkle" | "filling" | "root" | "braces" | "implant" | "kids" | "bolt";
 
@@ -33,7 +47,7 @@ export type Treatment = {
   keys: RegExp;
 };
 
-export const TREATMENTS: Treatment[] = [
+const ALL_TREATMENTS: Treatment[] = [
   {
     id: "checkup",
     icon: "tooth",
@@ -132,17 +146,19 @@ export const TREATMENTS: Treatment[] = [
   },
 ];
 
+// Only the treatments this clinic offers, at its own prices and visit lengths.
+export const TREATMENTS: Treatment[] = ALL_TREATMENTS.filter((t) => ACTIVE.treatments[t.id]).map((t) => ({ ...t, from: ACTIVE.treatments[t.id].from, mins: ACTIVE.treatments[t.id].mins ?? t.mins }));
+
 export const treatmentById = (id: string) => TREATMENTS.find((t) => t.id === id);
 
-// Sample opening hours, minutes from midnight. 0 = Sunday ... 6 = Saturday. Friday closed.
-const SPLIT: [number, number][] = [[9 * 60, 13 * 60], [16 * 60, 20 * 60]];
-export const HOURS: Record<number, [number, number][]> = {
-  0: SPLIT, 1: SPLIT, 2: SPLIT, 3: SPLIT, 4: SPLIT, 5: [], 6: SPLIT,
-};
+// Opening hours as minutes from midnight. 0 = Sunday ... 6 = Saturday.
+const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + (m || 0); };
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+export const HOURS: Record<number, [number, number][]> = Object.fromEntries(DAYS.map((d, i) => [i, ACTIVE.hours[d].map(([a, b]) => [toMin(a), toMin(b)] as [number, number])]));
 // Display order in the hours table: Saturday first.
 export const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];
 
-const loc = (lang: Lang) => (lang === "ar" ? "ar-OM-u-ca-gregory-nu-latn" : "en-GB");
+const loc = (lang: Lang) => (lang === "ar" ? ACTIVE.locale : "en-GB");
 
 export const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

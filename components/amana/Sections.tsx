@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BASE, CLINIC, HOURS, TREATMENTS, WEEK_ORDER, fmtWeekday, hoursText, statusNow, waLink } from "@/lib/amana/content";
+import { BASE, CLINIC, HOURS, cityShort, money, TREATMENTS, WEEK_ORDER, fmtWeekday, hoursText, statusNow, waLink } from "@/lib/amana/content";
 import { openChat, useNow } from "@/lib/amana/clock";
 import { LangToggle, T, useLang } from "./AmanaLang";
 import { ChatAssistant } from "./ChatAssistant";
@@ -25,11 +25,12 @@ const BOOK = `${BASE}/book`;
 
 export function DemoBanner() {
   const onBook = (usePathname() ?? "").endsWith("/book");
+  if (!CLINIC.demo) return null;
   return (
     <div className={`bg-[var(--navy)] ${onBook ? "hidden sm:block" : ""} px-4 py-2 text-center text-xs font-medium leading-snug text-white/90 sm:text-sm`}>
       <T
-        en="Demo prepared for Amana Dental by Akshad (Onwebsite). Prices, hours and treatments are samples until you confirm them."
-        ar="نسخة تجريبية أعدها أكشاد (Onwebsite) لعيادة أمانة. الأسعار والمواعيد والعلاجات نموذجية حتى تؤكدوها."
+        en={`Demo prepared for ${CLINIC.name} by Akshad (Onwebsite). Prices, hours and treatments are samples until you confirm them.`}
+        ar={`نسخة تجريبية أعدها أكشاد (Onwebsite) لـ${CLINIC.nameAr}. الأسعار والمواعيد والعلاجات نموذجية حتى تؤكدوها.`}
       />
     </div>
   );
@@ -45,8 +46,8 @@ export function Header() {
         <Link href={BASE} className="flex min-w-0 items-center gap-2">
           <Logo className="h-8 w-8 shrink-0 min-[360px]:h-9 min-[360px]:w-9" />
           <span className="leading-tight">
-            <span className="block whitespace-nowrap text-base font-extrabold tracking-tight min-[360px]:text-lg">Amana <span className="text-[var(--teal)]">Dental</span></span>
-            <span className="hidden text-[11px] font-medium text-[var(--ink)]/55 min-[380px]:block"><T en="Muscat, Oman" ar="مسقط، عُمان" /></span>
+            <span className="block whitespace-nowrap text-base font-extrabold tracking-tight min-[360px]:text-lg">{CLINIC.name.split(" ")[0]}{CLINIC.name.includes(" ") && <span className="text-[var(--teal)]"> {CLINIC.name.split(" ").slice(1).join(" ")}</span>}</span>
+            <span className="hidden text-[11px] font-medium text-[var(--ink)]/55 min-[380px]:block"><T en={CLINIC.city.en} ar={CLINIC.city.ar} /></span>
           </span>
         </Link>
         <nav className="ms-8 hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -89,7 +90,7 @@ export function Hero() {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-semibold shadow-sm">
             <span className={`h-2.5 w-2.5 rounded-full ${open === null ? "bg-gray-300" : open ? "bg-emerald-500" : "bg-amber-500"}`} />
-            {open === null ? <T en="Muscat, Oman" ar="مسقط، عُمان" /> : open ? <T en="Open now · Muscat" ar="مفتوح الآن · مسقط" /> : <T en="Closed now · book for later" ar="مغلق الآن · احجز لوقت لاحق" />}
+            {open === null ? <T en={CLINIC.city.en} ar={CLINIC.city.ar} /> : open ? <T en={`Open now · ${cityShort("en")}`} ar={`مفتوح الآن · ${cityShort("ar")}`} /> : <T en="Closed now · book for later" ar="مغلق الآن · احجز لوقت لاحق" />}
           </p>
           <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl md:text-[2.45rem] lg:text-[3.15rem] xl:text-[3.5rem] [.am-ar_&]:leading-[1.35]">
             <T en="A healthier smile," ar="ابتسامة أكثر صحة،" />
@@ -97,8 +98,8 @@ export function Hero() {
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink)]/70">
             <T
-              en="Gentle, modern dental care in Muscat. Book online, or ask our assistant anything, in English or Arabic, any time of day."
-              ar="رعاية أسنان حديثة ولطيفة في مسقط. احجز عبر الإنترنت أو اسأل مساعدنا عن أي شيء بالعربية أو الإنجليزية في أي وقت."
+              en={`Gentle, modern dental care in ${cityShort("en")}. Book online, or ask our assistant anything, in English or Arabic, any time of day.`}
+              ar={`رعاية أسنان حديثة ولطيفة في ${cityShort("ar")}. احجز عبر الإنترنت أو اسأل مساعدنا عن أي شيء بالعربية أو الإنجليزية في أي وقت.`}
             />
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
@@ -131,7 +132,7 @@ export function Hero() {
 export function TrustStrip() {
   const items: { icon: AmIcon; en: string; ar: string }[] = [
     { icon: "star", en: `${CLINIC.rating} on Google (${CLINIC.reviews} reviews)`, ar: `${CLINIC.rating} على جوجل (${CLINIC.reviews} تقييم)` },
-    { icon: "pin", en: "Muscat, Oman", ar: "مسقط، عُمان" },
+    { icon: "pin", en: CLINIC.city.en, ar: CLINIC.city.ar },
     { icon: "globe", en: "English & Arabic", ar: "العربية والإنجليزية" },
     { icon: "shield", en: "Clear prices before treatment", ar: "أسعار واضحة قبل العلاج" },
   ];
@@ -158,7 +159,7 @@ export function Treatments({ limit, page = false }: { limit?: number; page?: boo
           <Reveal className="mx-auto max-w-2xl text-center">
             <p className="am-eyebrow"><T en="Treatments" ar="العلاجات" /></p>
             <h2 className="am-h2"><T en="Everything for your whole family" ar="كل ما تحتاجه أسرتك" /></h2>
-            <p className="mt-3 text-[var(--ink)]/70"><T en="Tap a treatment to learn more. Starting prices are samples; the clinic confirms the final price before any work." ar="اضغط على العلاج لمعرفة المزيد. الأسعار المعروضة نموذجية، وتؤكد العيادة السعر النهائي قبل أي إجراء." /></p>
+            <p className="mt-3 text-[var(--ink)]/70"><T en={CLINIC.demo ? "Tap a treatment to learn more. Starting prices are samples; the clinic confirms the final price before any work." : "Tap a treatment to learn more. The clinic confirms the final price before any work."} ar={CLINIC.demo ? "اضغط على العلاج لمعرفة المزيد. الأسعار المعروضة نموذجية، وتؤكد العيادة السعر النهائي قبل أي إجراء." : "اضغط على العلاج لمعرفة المزيد. تؤكد العيادة السعر النهائي قبل أي إجراء."} /></p>
           </Reveal>
         )}
         <div className={`${page ? "" : "mt-12"} grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4`}>
@@ -173,7 +174,7 @@ export function Treatments({ limit, page = false }: { limit?: number; page?: boo
                 <h3 className="mt-5 text-lg font-bold">{t.name[lang]}</h3>
                 <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[var(--ink)]/65">{t.desc[lang]}</p>
                 <p className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-4 text-sm">
-                  <span className="font-bold"><span className="font-medium text-[var(--ink)]/55"><T en="from " ar="من " /></span>{lang === "ar" ? `${t.from} ر.ع` : `OMR ${t.from}`}</span>
+                  <span className="font-bold"><span className="font-medium text-[var(--ink)]/55"><T en="from " ar="من " /></span>{money(t.from, lang)}</span>
                   <span className="inline-flex items-center gap-1 font-bold text-[var(--teal)]"><T en="Details" ar="التفاصيل" /><Icon name="arrow" className="h-4 w-4 rtl:-scale-x-100" /></span>
                 </p>
               </Link>
@@ -218,12 +219,14 @@ export function AssistantShowcase() {
               </li>
             ))}
           </ul>
+          {CLINIC.demo && (
           <p className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm leading-relaxed text-white/75">
             <T
               en="This is a live demo you can type to. Try: “How much is whitening?”, “I have a toothache”, or “احجز موعد”. The real version learns your exact prices, doctors and hours."
               ar="هذا عرض حي يمكنك الكتابة إليه. جرّب: «How much is whitening?» أو «عندي ألم في سني» أو «احجز موعد». النسخة الحقيقية تتعلم أسعاركم وأطباءكم ومواعيدكم بدقة."
             />
           </p>
+          )}
         </div>
 
         <div className="am-stage mx-auto w-full max-w-[380px]">
@@ -296,7 +299,7 @@ export function Visit({ bare = false }: { bare?: boolean }) {
         )}
         <div className={`${bare ? "" : "mt-12"} grid grid-cols-1 gap-5 lg:grid-cols-2`}>
           <Reveal className="rounded-3xl border border-[var(--line)] bg-white p-6 sm:p-8">
-            <h3 className="flex items-center gap-2 text-xl font-bold"><Icon name="clock" className="text-[var(--teal)]" /><T en="Opening hours (sample)" ar="مواعيد العمل (نموذجية)" /></h3>
+            <h3 className="flex items-center gap-2 text-xl font-bold"><Icon name="clock" className="text-[var(--teal)]" /><T en={CLINIC.demo ? "Opening hours (sample)" : "Opening hours"} ar={CLINIC.demo ? "مواعيد العمل (نموذجية)" : "مواعيد العمل"} /></h3>
             <ul className="mt-5 divide-y divide-[var(--line)]">
               <HoursRows today={today} />
             </ul>
@@ -307,7 +310,7 @@ export function Visit({ bare = false }: { bare?: boolean }) {
             <a href={`tel:${CLINIC.tel}`} dir="ltr" className="mt-4 inline-flex items-center gap-2 self-start text-lg font-bold text-[var(--teal-d)]"><Icon name="phone" className="h-5 w-5" />{CLINIC.phone}</a>
             <div className="mt-6 grid grid-cols-1 flex-1 content-end gap-3 sm:grid-cols-2">
               <a href={CLINIC.maps} target="_blank" rel="noreferrer" className="am-btn am-btn-ghost"><Icon name="pin" className="h-5 w-5" /><T en="Open in Google Maps" ar="افتح في الخرائط" /></a>
-              <a href={waLink("Hello Amana Dental, I would like to book an appointment.")} target="_blank" rel="noreferrer" className="am-btn am-btn-wa"><Icon name="whatsapp" className="h-5 w-5" /><T en="WhatsApp us" ar="راسلنا واتساب" /></a>
+              <a href={waLink(`Hello ${CLINIC.name}, I would like to book an appointment.`)} target="_blank" rel="noreferrer" className="am-btn am-btn-wa"><Icon name="whatsapp" className="h-5 w-5" /><T en="WhatsApp us" ar="راسلنا واتساب" /></a>
             </div>
           </Reveal>
         </div>
@@ -340,7 +343,7 @@ export function FinalCta() {
         <p className="relative mx-auto mt-3 max-w-xl text-white/85"><T en="Book in under a minute, or message us on WhatsApp." ar="احجز في أقل من دقيقة أو راسلنا عبر واتساب." /></p>
         <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link href={BOOK} className="am-btn am-btn-light"><Icon name="calendar" className="h-5 w-5" /><T en="Book appointment" ar="احجز موعداً" /></Link>
-          <a href={waLink("Hello Amana Dental!")} target="_blank" rel="noreferrer" className="am-btn am-btn-wa"><Icon name="whatsapp" className="h-5 w-5" /><T en="Chat on WhatsApp" ar="تحدث عبر واتساب" /></a>
+          <a href={waLink(`Hello ${CLINIC.name}!`)} target="_blank" rel="noreferrer" className="am-btn am-btn-wa"><Icon name="whatsapp" className="h-5 w-5" /><T en="Chat on WhatsApp" ar="تحدث عبر واتساب" /></a>
         </div>
       </div>
     </section>
@@ -354,7 +357,7 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-3">
             <Logo className="h-10 w-10" />
-            <b className="text-lg">Amana Dental</b>
+            <b className="text-lg">{CLINIC.name}</b>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--ink)]/60">{CLINIC.legal}<br /><T en={CLINIC.city.en} ar={CLINIC.city.ar} /></p>
           <a href={`tel:${CLINIC.tel}`} dir="ltr" className="mt-3 inline-flex items-center gap-2 font-bold text-[var(--teal-d)]"><Icon name="phone" className="h-4 w-4" />{CLINIC.phone}</a>
@@ -369,10 +372,14 @@ export function Footer() {
           </ul>
         </nav>
         <p className="text-xs leading-relaxed text-[var(--ink)]/55">
-          <T
-            en="Demo website and AI assistant prepared by Akshad (Onwebsite) for Amana Dental. Only the clinic name, phone, city and Google rating are real; treatments, prices and hours are samples. Bookings made here stay in your browser."
-            ar="موقع ومساعد ذكي تجريبي أعده أكشاد (Onwebsite) لعيادة أمانة. اسم العيادة والهاتف والمدينة وتقييم جوجل فقط حقيقية، أما العلاجات والأسعار والمواعيد فنموذجية. الحجوزات هنا تبقى في متصفحك."
-          />
+          {CLINIC.demo ? (
+            <T
+              en={`Demo website and AI assistant prepared by Akshad (Onwebsite) for ${CLINIC.name}. Only the clinic name, phone, city and Google rating are real; treatments, prices and hours are samples. Bookings made here stay in your browser.`}
+              ar={`موقع ومساعد ذكي تجريبي أعده أكشاد (Onwebsite) لـ${CLINIC.nameAr}. اسم العيادة والهاتف والمدينة وتقييم جوجل فقط حقيقية، أما العلاجات والأسعار والمواعيد فنموذجية. الحجوزات هنا تبقى في متصفحك.`}
+            />
+          ) : (
+            <>© {new Date().getFullYear()} {CLINIC.legal}</>
+          )}
         </p>
       </div>
     </footer>

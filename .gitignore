@@ -53,3 +53,4 @@ next-env.d.ts
 data/health.backup-*.json
 public/azamgarh-*.html
 .data/
+.clinic-secrets/

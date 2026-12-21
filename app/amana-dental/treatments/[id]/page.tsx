@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TreatmentDetail } from "@/components/amana/TreatmentDetail";
-import { TREATMENTS, treatmentById } from "@/lib/amana/content";
+import { TREATMENTS, treatmentById, CLINIC } from "@/lib/amana/content";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => TREATMENTS.map((t) => ({ id: t.id }));
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  return { title: `${treatmentById(id)?.name.en ?? "Treatment"} | Amana Dental` };
+  return { title: `${treatmentById(id)?.name.en ?? "Treatment"} | ${CLINIC.name}` };
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

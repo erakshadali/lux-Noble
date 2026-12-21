@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { CLINIC } from "@/lib/amana/content";
 import { T } from "@/components/amana/AmanaLang";
 import { AssistantShowcase, HowItWorks, PageHeader } from "@/components/amana/Sections";
 
-export const metadata: Metadata = { title: "AI assistant | Amana Dental" };
+export const metadata: Metadata = { title: `AI assistant | ${CLINIC.name}` };
 
 export default function Page() {
   return (

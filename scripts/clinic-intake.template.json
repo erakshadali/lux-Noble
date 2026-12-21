@@ -1,0 +1,34 @@
+{
+  "slug": "muscat-smile",
+  "refPrefix": "MSC",
+  "nameEn": "Muscat Smile Clinic",
+  "nameAr": "عيادة مسقط للابتسامة",
+  "legal": "Muscat Smile Medical Centre LLC",
+  "country": "OM",
+  "phone": "+968 9123 4567",
+  "cityEn": "Muscat, Oman",
+  "cityAr": "مسقط، سلطنة عمان",
+  "rating": 4.8,
+  "reviews": 120,
+  "mapsUrl": "https://www.google.com/maps?cid=REPLACE",
+  "reviewUrl": "https://search.google.com/local/writereview?placeid=REPLACE",
+  "hours": {
+    "sun": ["09:00-13:00", "16:00-20:00"],
+    "mon": ["09:00-13:00", "16:00-20:00"],
+    "tue": ["09:00-13:00", "16:00-20:00"],
+    "wed": ["09:00-13:00", "16:00-20:00"],
+    "thu": ["09:00-13:00", "16:00-20:00"],
+    "fri": [],
+    "sat": ["09:00-13:00", "16:00-20:00"]
+  },
+  "treatments": {
+    "checkup": { "from": 15, "mins": 30 },
+    "whitening": { "from": 60, "mins": 60 },
+    "fillings": { "from": 15, "mins": 45 },
+    "rootcanal": { "from": 70, "mins": 60 },
+    "braces": { "from": 450, "mins": 45 },
+    "implants": { "from": 350, "mins": 60 },
+    "kids": { "from": 10, "mins": 30 },
+    "emergency": { "from": 10, "mins": 30 }
+  }
+}

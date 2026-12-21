@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { CLINIC } from "../content";
 import { jwtVerify, SignJWT } from "jose";
 import { timingSafeEqual, randomUUID } from "node:crypto";
 
@@ -46,7 +47,7 @@ export async function isOwner(): Promise<boolean> {
 
 // The data scope for the current request: a real clinic shares one scope, a demo visitor gets a private one.
 export async function scopeFor(): Promise<string> {
-  if (mode() === "clinic") return "amana";
+  if (mode() === "clinic") return CLINIC.slug;
   const jar = await cookies();
   let v = jar.get(VISITOR)?.value;
   if (!v || !/^[0-9a-f-]{36}$/.test(v)) {

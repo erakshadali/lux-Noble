@@ -1,5 +1,6 @@
 "use client";
 
+import { CLINIC } from "@/lib/amana/content";
 import { T } from "./AmanaLang";
 import { Icon } from "./Icon";
 import { Tilt } from "./Tilt";
@@ -35,7 +36,7 @@ export function Hero3D() {
               <div className="overflow-hidden rounded-[1.6rem] bg-white">
                 <div className="am-grad flex items-center gap-2 px-3 py-2.5 text-white">
                   <span className="grid h-6 w-6 place-items-center rounded-full bg-white/20"><Icon name="chat" className="h-3.5 w-3.5" /></span>
-                  <span className="text-[11px] font-bold leading-none">Amana <span className="font-medium opacity-80"><T en="assistant" ar="المساعد" /></span></span>
+                  <span className="text-[11px] font-bold leading-none">{CLINIC.name.split(" ")[0]} <span className="font-medium opacity-80"><T en="assistant" ar="المساعد" /></span></span>
                   <span className="ms-auto h-1.5 w-1.5 rounded-full bg-emerald-300" />
                 </div>
                 <div className="space-y-2 bg-[#f1ece4] px-2.5 py-3 text-[10px] leading-snug sm:text-[11px]">

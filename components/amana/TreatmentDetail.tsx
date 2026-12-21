@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BASE, DETAILS, TREATMENTS, treatmentById } from "@/lib/amana/content";
+import { BASE, CLINIC, DETAILS, TREATMENTS, money, treatmentById } from "@/lib/amana/content";
 import { openChat } from "@/lib/amana/clock";
 import { T, useLang } from "./AmanaLang";
 import { Icon } from "./Icon";
@@ -45,12 +45,12 @@ export function TreatmentDetail({ id }: { id: string }) {
             </div>
           </div>
           <aside className="h-fit rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_30px_70px_-45px_rgba(10,110,107,.6)] sm:p-8 lg:sticky lg:top-28">
-            <p className="text-sm font-semibold text-[var(--ink)]/55"><T en="Starting from (sample price)" ar="يبدأ من (سعر نموذجي)" /></p>
-            <p className="mt-1 text-4xl font-extrabold">{lang === "ar" ? `${t.from} ر.ع` : `OMR ${t.from}`}</p>
+            <p className="text-sm font-semibold text-[var(--ink)]/55"><T en={CLINIC.demo ? "Starting from (sample price)" : "Starting from"} ar={CLINIC.demo ? "يبدأ من (سعر نموذجي)" : "يبدأ من"} /></p>
+            <p className="mt-1 text-4xl font-extrabold">{money(t.from, lang)}</p>
             <p className="mt-2 flex items-center gap-2 text-sm text-[var(--ink)]/65"><Icon name="clock" className="h-4 w-4" /><T en={`About ${t.mins} minutes`} ar={`حوالي ${t.mins} دقيقة`} /></p>
             <Link href={`${BASE}/book?service=${t.id}`} className="am-btn am-btn-primary mt-6 w-full"><Icon name="calendar" className="h-5 w-5" /><T en="Book this treatment" ar="احجز هذا العلاج" /></Link>
             <button type="button" onClick={() => openChat(`svc:${t.id}`)} className="am-btn am-btn-ghost mt-3 w-full"><Icon name="chat" className="h-5 w-5" /><T en="Book with the assistant" ar="احجز عبر المساعد" /></button>
-            <p className="mt-4 text-xs leading-relaxed text-[var(--ink)]/50"><T en="Sample price. The clinic confirms the final price after your exam." ar="سعر نموذجي. تؤكد العيادة السعر النهائي بعد الفحص." /></p>
+            <p className="mt-4 text-xs leading-relaxed text-[var(--ink)]/50"><T en={CLINIC.demo ? "Sample price. The clinic confirms the final price after your exam." : "The clinic confirms the final price after your exam."} ar={CLINIC.demo ? "سعر نموذجي. تؤكد العيادة السعر النهائي بعد الفحص." : "تؤكد العيادة السعر النهائي بعد الفحص."} /></p>
           </aside>
         </div>
 

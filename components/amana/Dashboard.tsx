@@ -61,13 +61,14 @@ export function Dashboard() {
     { en: "Waiting to confirm", ar: "بانتظار التأكيد", v: rows.filter((r) => !r.sample && (r.status ?? "new") === "new").length, icon: "bell" as const },
   ];
 
+  if (mode === "unknown") return <div className="min-h-[60vh] bg-[var(--bg)]" />; // wait for the server to say which mode this is
   if (mode === "clinic" && !authed) return <LoginGate />;
 
   return (
     <div className="bg-[var(--bg)]">
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        <span className="mb-3 inline-block rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-bold text-[var(--teal-d)]"><T en="Doctor dashboard · demo" ar="لوحة الطبيب · تجريبية" /></span>
+        <span className="mb-3 inline-block rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-bold text-[var(--teal-d)]"><T en={CLINIC.demo ? "Doctor dashboard · demo" : "Doctor dashboard"} ar={CLINIC.demo ? "لوحة الطبيب · تجريبية" : "لوحة الطبيب"} /></span>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl"><T en="Today at the clinic" ar="اليوم في العيادة" /></h1>
           <Link href={`${BASE}/report`} className="am-btn am-btn-ghost !min-h-10 !px-4 !py-2 text-sm"><Icon name="chart" className="h-4 w-4" /><T en="Monthly report" ar="التقرير الشهري" /></Link>

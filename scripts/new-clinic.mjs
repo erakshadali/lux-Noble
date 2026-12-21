@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// One-clinic setup kit.  Usage:  node scripts/new-clinic.mjs path/to/intake.json
+// 1) checks the intake file, 2) writes lib/amana/clinics/<slug>.ts, 3) registers it,
+// 4) creates private login secrets in .clinic-secrets/<slug>.env (git-ignored), 5) prints the deploy checklist.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
+const COUNTRY = {
+  OM: { timezone: "Asia/Muscat", locale: "ar-OM-u-ca-gregory-nu-latn", currency: { en: "OMR", ar: "ر.ع" }, code: "968", hint: "+968 9X XXX XXX" },
+  QA: { timezone: "Asia/Qatar", locale: "ar-QA-u-ca-gregory-nu-latn", currency: { en: "QAR", ar: "ر.ق" }, code: "974", hint: "+974 XXXX XXXX" },
+  KW: { timezone: "Asia/Kuwait", locale: "ar-KW-u-ca-gregory-nu-latn", currency: { en: "KWD", ar: "د.ك" }, code: "965", hint: "+965 XXXX XXXX" },
+  SA: { timezone: "Asia/Riyadh", locale: "ar-SA-u-ca-gregory-nu-latn", currency: { en: "SAR", ar: "ر.س" }, code: "966", hint: "+966 5X XXX XXXX" },
+  BH: { timezone: "Asia/Bahrain", locale: "ar-BH-u-ca-gregory-nu-latn", currency: { en: "BHD", ar: "د.ب" }, code: "973", hint: "+973 XXXX XXXX" },
+  AE: { timezone: "Asia/Dubai", locale: "ar-AE-u-ca-gregory-nu-latn", currency: { en: "AED", ar: "د.إ" }, code: "971", hint: "+971 5X XXX XXXX" },
+};
+const TREATMENT_IDS = ["checkup", "whitening", "fillings", "rootcanal", "braces", "implants", "kids", "emergency"];
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+const file = process.argv[2];
+if (!file) { console.error("Usage: node scripts/new-clinic.mjs path/to/intake.json"); process.exit(1); }
+let i;
+try { i = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { console.error("Cannot read the intake file:", e.message); process.exit(1); }
+
+const errors = [];
+const req = (c, m) => { if (!c) errors.push(m); };
+const text = (v) => typeof v === "string" && v.trim().length > 0;
+req(text(i.slug) && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(i.slug), "slug: lower-case letters, numbers and dashes only (e.g. muscat-smile)");
+req(i.slug !== "amana" && !fs.existsSync(path.join(ROOT, "lib/amana/clinics", `${i.slug}.ts`)), "slug: already used by another clinic");
+req(text(i.refPrefix) && /^[A-Z]{3}$/.test(i.refPrefix), "refPrefix: exactly 3 capital letters (e.g. MSC)");
+req(text(i.nameEn) && text(i.nameAr), "nameEn and nameAr are required");
+req(text(i.legal), "legal (company name) is required");
+req(COUNTRY[i.country], `country must be one of: ${Object.keys(COUNTRY).join(", ")}`);
+const digits = String(i.phone || "").replace(/\D/g, "");
+req(digits.length >= 8 && digits.length <= 15, "phone: include the country code, e.g. +968 9123 4567");
+if (COUNTRY[i.country]) req(digits.startsWith(COUNTRY[i.country].code), `phone: should start with +${COUNTRY[i.country]?.code} for ${i.country}`);
+req(text(i.cityEn) && text(i.cityAr), "cityEn and cityAr are required");
+req(typeof i.rating === "number" && i.rating >= 1 && i.rating <= 5, "rating: a number from 1 to 5");
+req(Number.isInteger(i.reviews) && i.reviews >= 0, "reviews: a whole number");
+req(text(i.mapsUrl) && /^https:\/\//.test(i.mapsUrl) && !/REPLACE/.test(i.mapsUrl), "mapsUrl: the clinic's real Google Maps link (https://...)");
+req(text(i.reviewUrl) && /^https:\/\//.test(i.reviewUrl) && !/REPLACE/.test(i.reviewUrl), "reviewUrl: the clinic's real Google review link (https://search.google.com/local/writereview?placeid=...)");
+const hours = {};
+for (const d of DAYS) {
+  const list = i.hours?.[d];
+  if (!Array.isArray(list)) { errors.push(`hours.${d}: list of "HH:MM-HH:MM" (empty list = closed)`); continue; }
+  hours[d] = [];
+  for (const r of list) {
+    const m = /^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/.exec(String(r));
+    if (!m || `${m[1]}${m[2]}` >= `${m[3]}${m[4]}`) { errors.push(`hours.${d}: "${r}" must look like 09:00-13:00 with the end after the start`); continue; }
+    hours[d].push([`${m[1]}:${m[2]}`, `${m[3]}:${m[4]}`]);
+  }
+}
+const treatments = {};
+for (const [id, v] of Object.entries(i.treatments || {})) {
+  if (!TREATMENT_IDS.includes(id)) { errors.push(`treatments.${id}: unknown. Use: ${TREATMENT_IDS.join(", ")}`); continue; }
+  if (!(typeof v?.from === "number" && v.from > 0)) { errors.push(`treatments.${id}.from: the starting price as a number above 0`); continue; }
+  treatments[id] = { from: v.from, ...(Number.isInteger(v.mins) && v.mins >= 10 && v.mins <= 240 ? { mins: v.mins } : {}) };
+}
+req(Object.keys(treatments).length > 0, "treatments: list at least one treatment");
+
+if (errors.length) { console.error("\nThe intake file needs fixing:\n" + errors.map((e) => "  - " + e).join("\n")); process.exit(1); }
+
+const C = COUNTRY[i.country];
+const q = (s) => JSON.stringify(s);
+const ts = `import type { ClinicConfig } from "./types";
+
+// ${i.nameEn} (${i.country}). Generated by scripts/new-clinic.mjs. Edit values here, then redeploy.
+export const ${i.slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase()).replace(/^[0-9]/, "c$&")}: ClinicConfig = {
+  slug: ${q(i.slug)},
+  refPrefix: ${q(i.refPrefix)},
+  name: { en: ${q(i.nameEn)}, ar: ${q(i.nameAr)} },
+  legal: ${q(i.legal)},
+  phone: ${q(i.phone.trim())},
+  whatsapp: ${q(digits)},
+  phoneHint: ${q(C.hint)},
+  city: { en: ${q(i.cityEn)}, ar: ${q(i.cityAr)} },
+  timezone: ${q(C.timezone)},
+  locale: ${q(C.locale)},
+  currency: { en: ${q(C.currency.en)}, ar: ${q(C.currency.ar)} },
+  rating: ${i.rating},
+  reviews: ${i.reviews},
+  mapsUrl: ${q(i.mapsUrl)},
+  reviewUrl: ${q(i.reviewUrl)},
+  hours: ${JSON.stringify(hours)},
+  treatments: ${JSON.stringify(treatments)},
+  demo: false,
+  root: true,
+};
+`;
+const varName = i.slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase()).replace(/^[0-9]/, "c$&");
+fs.writeFileSync(path.join(ROOT, "lib/amana/clinics", `${i.slug}.ts`), ts);
+
+const regPath = path.join(ROOT, "lib/amana/clinics/index.ts");
+let reg = fs.readFileSync(regPath, "utf8");
+reg = reg.replace(/(\/\/ REGISTRY-START[^\n]*\n)([\s\S]*?)(\/\/ REGISTRY-END)/, (_, a, body, z) => {
+  const imp = `import { ${varName} } from "./${i.slug}";\n`;
+  return a + body.replace(/const REGISTRY: Record<string, ClinicConfig> = \{ ([^}]*) \};/, (m, list) => `const REGISTRY: Record<string, ClinicConfig> = { ${list}, ${q(i.slug)}: ${varName} };`) + z;
+});
+if (!reg.includes(`from "./${i.slug}"`)) reg = reg.replace('import { amana } from "./amana";', `import { amana } from "./amana";\nimport { ${varName} } from "./${i.slug}";`);
+fs.writeFileSync(regPath, reg);
+
+const pass = crypto.randomBytes(9).toString("base64url");
+const secrets = `NEXT_PUBLIC_CLINIC=${i.slug}\nAMANA_MODE=clinic\nAMANA_OWNER_PASSWORD=${pass}\nAMANA_SESSION_SECRET=${crypto.randomBytes(32).toString("hex")}\nCRON_SECRET=${crypto.randomBytes(24).toString("hex")}\n`;
+fs.mkdirSync(path.join(ROOT, ".clinic-secrets"), { recursive: true });
+fs.writeFileSync(path.join(ROOT, ".clinic-secrets", `${i.slug}.env`), secrets, { mode: 0o600 });
+
+console.log(`
+Clinic "${i.nameEn}" created.
+  Settings file : lib/amana/clinics/${i.slug}.ts
+  Private secrets: .clinic-secrets/${i.slug}.env  (owner password + keys; never commit, never paste in chat)
+
+NEXT STEPS (about 30 minutes):
+ 1. Check the site locally:   NEXT_PUBLIC_CLINIC=${i.slug} npx next dev   then open http://localhost:3000/
+ 2. Commit the new settings file and push:   git add lib/amana/clinics && git commit -m "Add ${i.nameEn}" && git push
+ 3. New Vercel project from the same repo (name it ${i.slug}), then add a free database:   vercel integration add neon --name ${i.slug}-db
+ 4. Add the settings from .clinic-secrets/${i.slug}.env as environment variables in that project (Production). Open the file on your computer to copy the values.
+ 5. Optional alerts:  RESEND_API_KEY, ALERT_EMAIL, ALERT_FROM  (email on each new booking)
+ 6. Deploy:   vercel deploy --prod   and open the site, make a test booking, log in at /dashboard.
+ 7. Give the owner the website link and the password (send the password in a separate message).
+ 8. Add the clinic's domain in Vercel when they have one.
+ 9. Demo-only pages (like /overview) are hidden automatically on a real clinic site.
+`);

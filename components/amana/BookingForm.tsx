@@ -120,7 +120,7 @@ export function BookingSection() {
             ))}
           </ol>
           <a href={`tel:${CLINIC.tel}`} dir="ltr" className="relative mt-8 inline-flex items-center gap-2 font-semibold hover:underline"><Icon name="phone" className="h-4 w-4" />{CLINIC.phone}</a>
-          <p className="relative mt-6 text-xs text-white/65"><T en="Demo: bookings stay in your own browser and are not sent to the clinic." ar="نسخة تجريبية: تبقى الحجوزات في متصفحك ولا تُرسل إلى العيادة." /></p>
+          <p className="relative mt-6 text-xs text-white/65"><T en={CLINIC.demo ? "Demo: bookings stay in your own browser and are not sent to the clinic." : "Your request goes straight to the clinic team."} ar={CLINIC.demo ? "نسخة تجريبية: تبقى الحجوزات في متصفحك ولا تُرسل إلى العيادة." : "طلبك يصل مباشرة إلى فريق العيادة."} /></p>
         </aside>
 
         {/* Fits the phone screen: header (64px) + margins are subtracted from the dynamic viewport height */}
@@ -242,7 +242,7 @@ export function BookingSection() {
                     </div>
                     <div>
                       <label htmlFor="am-phone" className="am-label"><T en="WhatsApp number" ar="رقم واتساب" /></label>
-                      <input id="am-phone" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" dir="ltr" autoComplete="tel" inputMode="tel" aria-invalid={!!errors.phone} placeholder="+968 9X XXX XXX" className={`${field} text-start`} />
+                      <input id="am-phone" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" dir="ltr" autoComplete="tel" inputMode="tel" aria-invalid={!!errors.phone} placeholder={CLINIC.phoneHint} className={`${field} text-start`} />
                       {errors.phone && <p className="am-err">{errors.phone}</p>}
                       <p className="mt-1.5 text-xs text-[var(--ink)]/55 [@media(max-height:650px)]:hidden"><T en="We send your reminder here." ar="سنرسل التذكير على هذا الرقم." /></p>
                     </div>
@@ -272,7 +272,7 @@ export function BookingSection() {
                 <p className="mt-3 [@media(max-height:650px)]:hidden flex items-center justify-center gap-2 text-xs text-[var(--ink)]/60"><Icon name="bell" className="h-4 w-4" /><T en="A WhatsApp reminder is sent 24 hours before." ar="يصلك تذكير واتساب قبل الموعد بـ 24 ساعة." /></p>
                 <div className="mt-auto flex flex-col gap-2.5 pt-4 [@media(max-height:650px)]:pt-2">
                   <a
-                    href={waLink(`Hello Amana Dental, I booked: ${treatmentById(done.service)?.name.en} on ${done.day} at ${done.time}. Name: ${done.name}. Ref: ${done.ref}`)}
+                    href={waLink(`Hello ${CLINIC.name}, I booked: ${treatmentById(done.service)?.name.en} on ${done.day} at ${done.time}. Name: ${done.name}. Ref: ${done.ref}`)}
                     target="_blank"
                     rel="noreferrer"
                     className="am-btn am-btn-wa w-full"

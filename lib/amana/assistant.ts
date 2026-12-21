@@ -16,6 +16,7 @@ import {
   fmtWeekday,
   hoursText,
   isoDay,
+  money,
   nextOpenDays,
   parseDay,
   slotsFor,
@@ -83,8 +84,8 @@ export function greet(lang: Lang): Reply {
       bot(
         tx(
           lang,
-          "Hello! 👋 I'm the Amana Dental assistant. I can answer your questions, book your appointment and send you a reminder, in English or Arabic. How can I help?",
-          "مرحباً! 👋 أنا مساعد عيادة أمانة لطب الأسنان. أستطيع الإجابة عن أسئلتك وحجز موعدك وإرسال تذكير لك، بالعربية أو الإنجليزية. كيف أساعدك؟",
+          `Hello! 👋 I'm the ${CLINIC.name} assistant. I can answer your questions, book your appointment and send you a reminder, in English or Arabic. How can I help?`,
+          `مرحباً! 👋 أنا مساعد ${CLINIC.nameAr}. أستطيع الإجابة عن أسئلتك وحجز موعدك وإرسال تذكير لك، بالعربية أو الإنجليزية. كيف أساعدك؟`,
         ),
         { quick: menu(lang) },
       ),
@@ -94,11 +95,11 @@ export function greet(lang: Lang): Reply {
 
 const hoursMessage = (lang: Lang) => {
   const lines = WEEK_ORDER.map((d) => `${fmtWeekday(d, lang)}: ${hoursText(d, lang)}`);
-  return `${tx(lang, "Our opening hours (sample):", "مواعيد العمل (نموذجية):")}\n${lines.join("\n")}`;
+  return `${tx(lang, CLINIC.demo ? "Our opening hours (sample):" : "Our opening hours:", CLINIC.demo ? "مواعيد العمل (نموذجية):" : "مواعيد العمل:")}\n${lines.join("\n")}`;
 };
 
 const treatmentsList = (lang: Lang) =>
-  TREATMENTS.map((t) => `• ${t.name[lang]}: ${tx(lang, "from", "من")} ${lang === "ar" ? `${t.from} ر.ع` : `OMR ${t.from}`}`).join("\n");
+  TREATMENTS.map((t) => `• ${t.name[lang]}: ${tx(lang, "from", "من")} ${money(t.from, lang)}`).join("\n");
 
 function dayChips(lang: Lang, ctx: Ctx): Quick[] {
   return nextOpenDays(ctx.now, 5).map((d) => ({ label: fmtDay(d, lang), value: `day:${isoDay(d)}` }));
@@ -160,7 +161,7 @@ const handoff = (lang: Lang, topic?: string): Msg =>
       links: [
         {
           label: tx(lang, "Continue on WhatsApp", "تابع عبر واتساب"),
-          href: waLink(topic ?? tx(lang, "Hello Amana Dental, I would like to speak with the doctor.", "مرحباً عيادة أمانة، أود التحدث مع الطبيب.")),
+          href: waLink(topic ?? tx(lang, `Hello ${CLINIC.name}, I would like to speak with the doctor.`, `مرحباً ${CLINIC.nameAr}، أود التحدث مع الطبيب.`)),
         },
         { label: tx(lang, `Call ${CLINIC.phone}`, `اتصل ${CLINIC.phone}`), href: `tel:${CLINIC.tel}` },
       ],
@@ -303,7 +304,7 @@ function runFlow(input: string, st: State, ctx: Ctx): Reply {
                 "ستصلك رسالة تذكير على واتساب قبل موعدك بـ 24 ساعة. إذا أردت تغيير أي شيء، راسلني هنا.",
               ),
               {
-                links: [{ label: tx(lang, "Send details to the clinic on WhatsApp", "أرسل التفاصيل للعيادة عبر واتساب"), href: waLink(`Hello Amana Dental, I booked: ${summary}`) }],
+                links: [{ label: tx(lang, "Send details to the clinic on WhatsApp", "أرسل التفاصيل للعيادة عبر واتساب"), href: waLink(`Hello ${CLINIC.name}, I booked: ${summary}`) }],
                 quick: menu(lang).slice(1, 4),
               },
             ),
@@ -344,7 +345,7 @@ export function respond(raw: string, st: State, ctx: Ctx): Reply {
     return {
       state: { lang, flow: null },
       msgs: [
-        bot(`${tx(lang, "Here are our treatments with sample starting prices:", "علاجاتنا مع أسعار بداية نموذجية:")}\n${treatmentsList(lang)}`),
+        bot(`${tx(lang, CLINIC.demo ? "Here are our treatments with sample starting prices:" : "Here are our treatments with starting prices:", CLINIC.demo ? "علاجاتنا مع أسعار بداية نموذجية:" : "علاجاتنا مع أسعار البداية:")}\n${treatmentsList(lang)}`),
         bot(tx(lang, "Tap a treatment for details, or book straight away.", "اضغط على علاج لمعرفة التفاصيل أو احجز مباشرة."), {
           quick: [...serviceChips(lang).slice(0, 6), { label: tx(lang, "Book appointment", "احجز موعداً"), value: "cmd:book" }],
         }),
@@ -403,8 +404,8 @@ export function respond(raw: string, st: State, ctx: Ctx): Reply {
         bot(
           tx(
             lang,
-            `${treat.name.en}: ${treat.desc.en}\nFrom OMR ${treat.from} (sample price), about ${treat.mins} minutes.`,
-            `${treat.name.ar}: ${treat.desc.ar}\nمن ${treat.from} ر.ع (سعر نموذجي)، حوالي ${treat.mins} دقيقة.`,
+            `${treat.name.en}: ${treat.desc.en}\nFrom ${money(treat.from, "en")}${CLINIC.demo ? " (sample price)" : ""}, about ${treat.mins} minutes.`,
+            `${treat.name.ar}: ${treat.desc.ar}\nمن ${money(treat.from, "ar")}${CLINIC.demo ? " (سعر نموذجي)" : ""}، حوالي ${treat.mins} دقيقة.`,
           ),
           { quick: [{ label: tx(lang, `Book ${treat.name.en}`, `احجز ${treat.name.ar}`), value: `svc:${treat.id}` }, { label: tx(lang, "All treatments", "كل العلاجات"), value: "cmd:treatments" }] },
         ),

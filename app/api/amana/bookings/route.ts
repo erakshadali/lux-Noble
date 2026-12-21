@@ -1,4 +1,4 @@
-import { TREATMENTS } from "@/lib/amana/content";
+import { CLINIC, TREATMENTS } from "@/lib/amana/content";
 import { getDb } from "@/lib/amana/server/db";
 import { emailAlert } from "@/lib/amana/server/notify";
 import { isOwner, mode, scopeFor } from "@/lib/amana/server/session";
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailRaw) ? emailRaw : null;
   const lang = b.lang === "ar" ? "ar" : "en";
   const source = b.source === "assistant" ? "assistant" : "website";
-  if (!/^[A-Za-z0-9_-]{6,40}$/.test(id) || !/^AMD-[A-Z0-9]{4}$/.test(ref)) return Response.json({ error: "bad_request" }, { status: 400 });
+  if (!/^[A-Za-z0-9_-]{6,40}$/.test(id) || !new RegExp(`^${CLINIC.refPrefix}-[A-Z0-9]{4}$`).test(ref)) return Response.json({ error: "bad_request" }, { status: 400 });
   if (!TREATMENTS.some((t) => t.id === service) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return Response.json({ error: "bad_request" }, { status: 400 });
   if (name.length < 2 || !/^\+?\d{7,15}$/.test(phone)) return Response.json({ error: "bad_request" }, { status: 400 });
   const scope = await scopeFor();
