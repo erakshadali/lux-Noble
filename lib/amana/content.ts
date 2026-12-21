@@ -17,6 +17,8 @@ export const CLINIC = {
   rating: 4.6,
   reviews: 19,
   maps: "https://www.google.com/maps?cid=10418870952527076770",
+  // Replace with the clinic's real Google review link (https://search.google.com/local/writereview?placeid=...) when a clinic goes live.
+  reviewUrl: "https://www.google.com/maps?cid=10418870952527076770",
 };
 
 export type IconName = "tooth" | "sparkle" | "filling" | "root" | "braces" | "implant" | "kids" | "bolt";
@@ -297,3 +299,18 @@ export const DETAILS: Record<string, { expect: L[]; q: L; a: L }> = {
     a: { en: "Severe pain, swelling, bleeding or a broken or knocked-out tooth. For swelling that affects breathing, go to the nearest emergency room.", ar: "ألم شديد أو تورم أو نزيف أو سن مكسور أو مخلوع. وللتورم الذي يؤثر على التنفس توجه لأقرب طوارئ." },
   },
 };
+
+// Message texts used by dashboard one-tap WhatsApp, the daily email job and WhatsApp Cloud API.
+type MsgBooking = { name: string; day: string; time: string; service: string; lang: Lang };
+export function reminderText(b: MsgBooking): string {
+  const svc = treatmentById(b.service)?.name[b.lang] ?? "";
+  const when = `${fmtDay(parseDay(b.day), b.lang)} ${fmtTime(b.time, b.lang)}`;
+  return b.lang === "ar"
+    ? `مرحباً ${b.name}، تذكير بموعدك في ${CLINIC.name} (${svc}) ${when}. للتأكيد أو تغيير الموعد، ردّ على هذه الرسالة. شكراً لك!`
+    : `Hello ${b.name}, a reminder of your appointment at ${CLINIC.name} (${svc}) on ${when}. Reply here to confirm or change it. Thank you!`;
+}
+export function reviewText(b: MsgBooking): string {
+  return b.lang === "ar"
+    ? `مرحباً ${b.name}، شكراً لزيارتك ${CLINIC.name}. إذا أعجبتك زيارتك، يسعدنا تقييمك على جوجل (دقيقة واحدة): ${CLINIC.reviewUrl}`
+    : `Hello ${b.name}, thank you for visiting ${CLINIC.name}. If you were happy with your visit, a quick Google review would mean a lot to us (1 minute): ${CLINIC.reviewUrl}`;
+}

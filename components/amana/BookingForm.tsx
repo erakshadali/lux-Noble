@@ -33,6 +33,7 @@ export function BookingSection() {
   const [time, setTime] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
   const [done, setDone] = useState<Booking | null>(null);
 
@@ -71,6 +72,7 @@ export function BookingSection() {
       time,
       name: name.trim(),
       phone: phone.replace(/[\s\-()]/g, ""),
+      ...(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? { email: email.trim() } : {}),
       createdAt: Date.now(),
       lang,
       source: "website",
@@ -88,6 +90,7 @@ export function BookingSection() {
     setTime("");
     setName("");
     setPhone("");
+    setEmail("");
     setErrors({});
   }
 
@@ -242,6 +245,10 @@ export function BookingSection() {
                       <input id="am-phone" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" dir="ltr" autoComplete="tel" inputMode="tel" aria-invalid={!!errors.phone} placeholder="+968 9X XXX XXX" className={`${field} text-start`} />
                       {errors.phone && <p className="am-err">{errors.phone}</p>}
                       <p className="mt-1.5 text-xs text-[var(--ink)]/55 [@media(max-height:650px)]:hidden"><T en="We send your reminder here." ar="سنرسل التذكير على هذا الرقم." /></p>
+                    </div>
+                    <div>
+                      <label htmlFor="am-email" className="am-label"><T en="Email (optional)" ar="البريد الإلكتروني (اختياري)" /></label>
+                      <input id="am-email" value={email} onChange={(e) => setEmail(e.target.value)} type="email" dir="ltr" autoComplete="email" inputMode="email" placeholder="name@example.com" className={`${field} text-start`} />
                     </div>
                     <button type="submit" className="am-btn am-btn-primary mt-auto w-full text-base">
                       <Icon name="check" className="h-5 w-5" /><T en="Confirm appointment" ar="تأكيد الموعد" />

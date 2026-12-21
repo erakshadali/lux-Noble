@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { clearBookings, login, logout, onNewBooking, setStatus, useBookings, useMode, type Booking, type Status } from "@/lib/amana/bookings";
+import { clearBookings, login, logout, markSent, onNewBooking, setStatus, useBookings, useMode, type Booking, type Status } from "@/lib/amana/bookings";
 import { useNow } from "@/lib/amana/clock";
-import { CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, treatmentById, waLink } from "@/lib/amana/content";
+import { CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, reminderText, reviewText, treatmentById, waLink } from "@/lib/amana/content";
 import { T, useLang } from "./AmanaLang";
 import { Icon } from "./Icon";
 
@@ -44,6 +44,10 @@ export function Dashboard() {
   }, [now, stored, realDb]);
 
   const todayIso = now ? isoDay(now) : "";
+  const tomorrowIso = now ? isoDay(new Date(now.getTime() + 86400000)) : "";
+  const wa = (phone: string, text: string) => `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+  const reminders = stored.filter((b) => !b.remindedAt && (b.status ?? "new") !== "cancelled" && (b.status ?? "new") !== "done" && (b.status ?? "new") !== "noshow" && b.day >= todayIso && b.day <= tomorrowIso);
+  const reviews = stored.filter((b) => b.status === "done" && !b.reviewAskedAt);
   const todayCount = rows.filter((r) => r.day === todayIso).length;
   const viaAssistant = rows.filter((r) => r.source !== "website").length;
   const srcLabel = (s: Row["source"]) =>
@@ -84,6 +88,27 @@ export function Dashboard() {
             </div>
           ))}
         </div>
+
+        {(reminders.length > 0 || reviews.length > 0) && (
+          <div className="mt-6 rounded-3xl border border-amber-200 bg-amber-50 p-5">
+            <h2 className="text-lg font-bold"><T en="To do today" ar="مهام اليوم" /></h2>
+            <p className="text-sm text-[var(--ink)]/65"><T en="One tap opens WhatsApp with the message ready. Press send, and it is marked as done." ar="بنقرة واحدة يفتح واتساب والرسالة جاهزة. اضغط إرسال وسيتم تسجيلها." /></p>
+            <ul className="mt-3 space-y-2">
+              {reminders.map((b) => (
+                <li key={`r${b.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3">
+                  <span className="text-sm"><b>{b.name}</b> · <T en="reminder for" ar="تذكير بموعد" /> {b.day} {fmtTime(b.time, lang)}</span>
+                  <a href={wa(b.phone, reminderText(b))} target="_blank" rel="noreferrer" onClick={() => markSent(b.id, "reminded")} className="am-btn am-btn-ghost !min-h-10 !px-4 !py-2 text-sm"><Icon name="whatsapp" className="h-4 w-4" /><T en="Send reminder" ar="أرسل التذكير" /></a>
+                </li>
+              ))}
+              {reviews.map((b) => (
+                <li key={`v${b.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3">
+                  <span className="text-sm"><b>{b.name}</b> · <T en="ask for a Google review" ar="طلب تقييم على جوجل" /></span>
+                  <a href={wa(b.phone, reviewText(b))} target="_blank" rel="noreferrer" onClick={() => markSent(b.id, "review")} className="am-btn am-btn-ghost !min-h-10 !px-4 !py-2 text-sm"><Icon name="star" className="h-4 w-4" /><T en="Ask for review" ar="اطلب تقييماً" /></a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="mt-6 overflow-hidden rounded-3xl border border-[var(--line)] bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4">

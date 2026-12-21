@@ -19,8 +19,11 @@ export type Booking = {
   createdAt: number;
   lang: Lang;
   source: "website" | "assistant";
+  email?: string;
   status?: Status;
   seen?: boolean;
+  remindedAt?: number;
+  reviewAskedAt?: number;
 };
 export type Mode = "unknown" | "off" | "demo" | "clinic";
 
@@ -127,6 +130,14 @@ export async function setStatus(id: string, status: Status) {
   save(load().map((x) => (x.id === id ? { ...x, status, seen: true } : x)));
   if (mode === "off" || mode === "unknown") return;
   await fetch(`/api/amana/bookings/${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) }).catch(() => {});
+  void sync();
+}
+
+export async function markSent(id: string, kind: "reminded" | "review") {
+  const now = Date.now();
+  save(load().map((x) => (x.id === id ? { ...x, ...(kind === "reminded" ? { remindedAt: now } : { reviewAskedAt: now }) } : x)));
+  if (mode === "off" || mode === "unknown") return;
+  await fetch(`/api/amana/bookings/${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mark: kind }) }).catch(() => {});
   void sync();
 }
 

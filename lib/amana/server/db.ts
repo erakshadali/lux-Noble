@@ -22,6 +22,9 @@ create table if not exists amana_bookings (
   created_at timestamptz not null default now()
 );
 create unique index if not exists amana_slot_uq on amana_bookings (clinic, day, time) where status <> 'cancelled';
+alter table amana_bookings add column if not exists email text;
+alter table amana_bookings add column if not exists reminded_at timestamptz;
+alter table amana_bookings add column if not exists review_asked_at timestamptz;
 create index if not exists amana_clinic_idx on amana_bookings (clinic, day);
 `;
 

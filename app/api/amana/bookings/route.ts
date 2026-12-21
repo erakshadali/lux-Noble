@@ -14,6 +14,9 @@ const toBooking = (r: Record<string, unknown>) => ({
   name: String(r.name),
   phone: String(r.phone),
   note: r.note ? String(r.note) : undefined,
+  email: r.email ? String(r.email) : undefined,
+  remindedAt: r.reminded_at ? new Date(String(r.reminded_at)).getTime() : undefined,
+  reviewAskedAt: r.review_asked_at ? new Date(String(r.review_asked_at)).getTime() : undefined,
   lang: r.lang === "ar" ? "ar" : "en",
   source: String(r.source),
   status: String(r.status),
@@ -46,6 +49,8 @@ export async function POST(req: Request) {
   const name = str(b.name, 80);
   const phone = str(b.phone, 20).replace(/[\s\-()]/g, "");
   const note = str(b.note, 300) || null;
+  const emailRaw = str(b.email, 120);
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailRaw) ? emailRaw : null;
   const lang = b.lang === "ar" ? "ar" : "en";
   const source = b.source === "assistant" ? "assistant" : "website";
   if (!/^[A-Za-z0-9_-]{6,40}$/.test(id) || !/^AMD-[A-Z0-9]{4}$/.test(ref)) return Response.json({ error: "bad_request" }, { status: 400 });
@@ -57,8 +62,8 @@ export async function POST(req: Request) {
   if (Number(recent.rows[0]?.n) >= 15) return Response.json({ error: "rate_limited" }, { status: 429 });
   try {
     const ins = await db(
-      "insert into amana_bookings (id, clinic, ref, service, day, time, name, phone, note, lang, source) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) on conflict (id) do nothing returning *",
-      [id, scope, ref, service, day, time, name, phone, note, lang, source],
+      "insert into amana_bookings (id, clinic, ref, service, day, time, name, phone, note, lang, source, email) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict (id) do nothing returning *",
+      [id, scope, ref, service, day, time, name, phone, note, lang, source, email],
     );
     const row = ins.rows[0];
     if (row && mode() === "clinic") await emailAlert({ ref, service, day, time, name, phone, note });
