@@ -162,20 +162,20 @@ export function ChatAssistant({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#efeae2]">
-      <div className="flex shrink-0 items-center gap-3 bg-gradient-to-r from-[#0a6e6b] to-[#0f8f8b] px-4 py-3 text-white">
+      <div className="flex shrink-0 items-center gap-2 bg-gradient-to-r from-[#0a6e6b] to-[#0f8f8b] px-3 py-3 text-white sm:gap-3 sm:px-4">
         <div className="relative">
           <Logo className="h-10 w-10 rounded-xl ring-2 ring-white/30" />
           <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#0a6e6b] bg-[#4ade80]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-bold leading-tight">{lang === "ar" ? `مساعد ${CLINIC.nameAr}` : `${CLINIC.name} Assistant`}</p>
+          <p className="text-[14px] font-bold leading-tight [overflow-wrap:anywhere]">{lang === "ar" ? `مساعد ${CLINIC.nameAr}` : `${CLINIC.name} Assistant`}</p>
           <p className="truncate text-xs text-white/80">{ai ? (lang === "ar" ? "مساعد ذكي · يرد خلال ثوانٍ" : "AI assistant · replies in seconds") : lang === "ar" ? "متصل · يرد فوراً" : "Online · replies instantly"}</p>
         </div>
-        <button type="button" onClick={reset} aria-label={lang === "ar" ? "محادثة جديدة" : "New chat"} title={lang === "ar" ? "محادثة جديدة" : "New chat"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full transition hover:bg-white/15">
+        <button type="button" onClick={reset} aria-label={lang === "ar" ? "محادثة جديدة" : "New chat"} title={lang === "ar" ? "محادثة جديدة" : "New chat"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-white/15">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
         </button>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label={lang === "ar" ? "إغلاق" : "Close"} className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-white/15">
+          <button type="button" onClick={onClose} aria-label={lang === "ar" ? "إغلاق" : "Close"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-white/15">
             <Icon name="close" />
           </button>
         )}
