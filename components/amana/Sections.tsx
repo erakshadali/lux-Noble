@@ -229,7 +229,12 @@ export function AssistantShowcase() {
           )}
         </div>
 
-        <div className="am-stage mx-auto w-full max-w-[380px]">
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("amana:open-chat"))} className="am-btn am-btn-light am-openchat w-full">
+          <Icon name="chat" className="h-5 w-5" />
+          <T en="Open the assistant" ar="افتح المساعد" />
+        </button>
+
+        <div className="am-stage am-deskonly mx-auto w-full max-w-[380px]">
           <Tilt max={7} glare={false}>
           <div className="rounded-[2.6rem] bg-gradient-to-b from-[#1b4452] to-[#0a1d25] p-3 shadow-[0_40px_90px_-30px_rgba(0,0,0,.8)] ring-1 ring-white/10">
             <div className="relative h-[560px] overflow-hidden rounded-[2rem] bg-white sm:h-[620px]">

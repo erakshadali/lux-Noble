@@ -254,7 +254,7 @@ export function ChatAssistant({
           <Icon name="send" className="h-5 w-5 rtl:-scale-x-100" />
         </button>
       </form>
-      <div className="flex shrink-0 justify-between gap-2 bg-[#f7f5f2] px-4 pb-[calc(.5rem+env(safe-area-inset-bottom))] text-[11px] leading-snug text-[var(--ink)]/55">
+      <div className="am-chatnote flex shrink-0 justify-between gap-2 bg-[#f7f5f2] px-4 pb-[calc(.5rem+env(safe-area-inset-bottom))] text-[11px] leading-snug text-[var(--ink)]/55">
         <span>{lang === "ar" ? "مساعد آلي. تؤكد العيادة الأسعار والمواعيد." : "Automated assistant. The clinic confirms prices and times."}</span>
         <a href={`https://wa.me/${CLINIC.wa}`} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-[var(--teal-d)] underline">{lang === "ar" ? "تحدث مع شخص" : "Talk to a person"}</a>
       </div>
@@ -320,6 +320,7 @@ export function ChatLauncher() {
       p.style.top = kb ? `${vv.offsetTop + gap}px` : "";
       p.style.height = kb ? `${vv.height - 2 * gap}px` : "";
       p.style.bottom = kb ? "auto" : "";
+      p.toggleAttribute("data-kb", kb);
     };
     fit();
     vv.addEventListener("resize", fit);
@@ -330,10 +331,9 @@ export function ChatLauncher() {
     };
   }, [open, mounted]);
 
-  if (onAssistantPage) return null;
-
+  // The assistant page already shows the chat on larger screens; phones get the full-screen window there too.
   return (
-    <>
+    <div className={onAssistantPage ? "am-phoneonly" : "contents"}>
       {mounted && (
         <div
           ref={panel}
@@ -372,6 +372,6 @@ export function ChatLauncher() {
       >
         <Icon name={open ? "close" : "sparkle"} className="h-7 w-7" />
       </button>
-    </>
+    </div>
   );
 }

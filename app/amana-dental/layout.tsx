@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   robots: CLINIC.demo ? { index: false, follow: false } : { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#0a6e6b", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0a6e6b", width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
 
 export default function AmanaLayout({ children }: { children: React.ReactNode }) {
   return (

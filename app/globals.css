@@ -751,3 +751,14 @@ a:focus-visible {
   .am * { animation: none !important; box-shadow: none !important; }
   .am { background: #fff; }
 }
+
+/* Amana chat on phones: one full-screen chat instead of the small phone mock-up, no floating button while typing. */
+.am-phoneonly { display: contents; }
+.am-deskonly { display: none; }
+@media (min-width: 640px) and (min-height: 540px) {
+  .am-phoneonly, .am .am-openchat { display: none; }
+  .am-deskonly { display: block; }
+}
+@media (max-height: 540px) { .am-chatwin .am-chatnote { display: none; } }
+.am-chatwin[data-kb] .am-chatnote { display: none; }
+@media (max-width: 639px) { .am:has(main input:focus, main textarea:focus, main select:focus) .am-launch { opacity: 0; pointer-events: none; } }
