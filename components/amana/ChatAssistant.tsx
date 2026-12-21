@@ -128,7 +128,7 @@ export function ChatAssistant({
           busy.current = false;
           setTyping(false);
           const l = reply.state.lang;
-          const chips = d.chips?.length ? [menu(l)[0], ...d.chips.map((c) => ({ label: c, value: c }))] : menu(l);
+          const chips = d.chips?.length ? [menu(l)[0], ...d.chips.filter((c) => !/^(book( an)? appointment|احجز موعد)/i.test(c)).map((c) => ({ label: c, value: c }))] : menu(l);
           setItems((p) => [...p, withId({ from: "bot", text: d.reply!, ai: true, cards: d.cards, lead: d.ready ? (d.lead ?? emptyLead) : undefined, quick: chips })]);
         })
         .catch(() => {
