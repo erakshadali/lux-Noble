@@ -33,6 +33,7 @@ export type Msg = {
   quick?: Quick[];
   links?: Link[];
   booking?: Booking;
+  ai?: boolean;
 };
 
 type Step = "service" | "day" | "time" | "name" | "phone" | "confirm";

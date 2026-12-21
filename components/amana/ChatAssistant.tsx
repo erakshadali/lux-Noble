@@ -115,7 +115,7 @@ export function ChatAssistant({
           if (!alive.current) return;
           busy.current = false;
           setTyping(false);
-          setItems((p) => [...p, withId({ from: "bot", text: d.reply!, quick: menu(reply.state.lang) })]);
+          setItems((p) => [...p, withId({ from: "bot", text: d.reply!, ai: true, quick: menu(reply.state.lang) })]);
         })
         .catch(() => {
           if (!alive.current) return;
@@ -164,7 +164,13 @@ export function ChatAssistant({
           return (
             <div key={m.id} className={`am-pop flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[86%] rounded-2xl px-3.5 py-2 text-[14.5px] leading-relaxed shadow-sm ${mine ? "rounded-ee-md bg-[#d9fdd3] text-[#111b21]" : "rounded-es-md bg-white text-[#111b21]"}`}>
-                <p className="whitespace-pre-line" dir="auto">{m.text}</p>
+                <p className="whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">{m.text}</p>
+                {m.ai && (
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[var(--mint)] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--teal-d)]">
+                    <Icon name="sparkle" className="h-3 w-3" />
+                    {lang === "ar" ? "ذكاء اصطناعي" : "AI answer"}
+                  </span>
+                )}
                 {m.booking && <BookingTicket msg={m} lang={lang} />}
                 {m.links && (
                   <div className="mt-2 flex flex-col gap-1.5">
