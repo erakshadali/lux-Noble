@@ -34,6 +34,8 @@ export type Msg = {
   links?: Link[];
   booking?: Booking;
   ai?: boolean;
+  cards?: string[]; // treatment ids shown as swipeable cards
+  lead?: { name: string; phone: string; service: string; note: string }; // shows the "call me back" form
 };
 
 type Step = "service" | "day" | "time" | "name" | "phone" | "confirm";
@@ -56,6 +58,9 @@ export const menu = (lang: Lang): Quick[] => [
   { label: tx(lang, "Talk to the doctor", "تحدث مع الطبيب"), value: "cmd:doctor" },
 ];
 
+export const callbackChip = (lang: Lang): Quick => ({ label: tx(lang, "Request a call back", "اطلب اتصالاً"), value: "cmd:callback" });
+export const emptyLead = { name: "", phone: "", service: "", note: "" };
+
 const cancelChip = (lang: Lang): Quick => ({ label: tx(lang, "Cancel", "إلغاء"), value: "cmd:cancel" });
 
 // Text shown in the chat bubble when a chip is tapped.
@@ -73,6 +78,7 @@ export function labelOf(value: string, lang: Lang): string {
     "cmd:cancel": ["Cancel", "إلغاء"],
     "cmd:yes": ["Yes, confirm", "نعم، أكّد"],
     "cmd:days": ["Another day", "يوم آخر"],
+    "cmd:callback": ["Request a call back", "اطلب اتصالاً"],
   };
   const m = map[value];
   return m ? m[lang === "ar" ? 1 : 0] : value;
@@ -98,9 +104,6 @@ const hoursMessage = (lang: Lang) => {
   const lines = WEEK_ORDER.map((d) => `${fmtWeekday(d, lang)}: ${hoursText(d, lang)}`);
   return `${tx(lang, CLINIC.demo ? "Our opening hours (sample):" : "Our opening hours:", CLINIC.demo ? "مواعيد العمل (نموذجية):" : "مواعيد العمل:")}\n${lines.join("\n")}`;
 };
-
-const treatmentsList = (lang: Lang) =>
-  TREATMENTS.map((t) => `• ${t.name[lang]}: ${tx(lang, "from", "من")} ${money(t.from, lang)}`).join("\n");
 
 function dayChips(lang: Lang, ctx: Ctx): Quick[] {
   return nextOpenDays(ctx.now, 5).map((d) => ({ label: fmtDay(d, lang), value: `day:${isoDay(d)}` }));
@@ -166,7 +169,7 @@ const handoff = (lang: Lang, topic?: string): Msg =>
         },
         { label: tx(lang, `Call ${CLINIC.phone}`, `اتصل ${CLINIC.phone}`), href: `tel:${CLINIC.tel}` },
       ],
-      quick: menu(lang).slice(0, 3),
+      quick: [callbackChip(lang), ...menu(lang).slice(0, 2)],
     },
   );
 
@@ -346,11 +349,16 @@ export function respond(raw: string, st: State, ctx: Ctx): Reply {
     return {
       state: { lang, flow: null },
       msgs: [
-        bot(`${tx(lang, CLINIC.demo ? "Here are our treatments with sample starting prices:" : "Here are our treatments with starting prices:", CLINIC.demo ? "علاجاتنا مع أسعار بداية نموذجية:" : "علاجاتنا مع أسعار البداية:")}\n${treatmentsList(lang)}`),
-        bot(tx(lang, "Tap a treatment for details, or book straight away.", "اضغط على علاج لمعرفة التفاصيل أو احجز مباشرة."), {
-          quick: [...serviceChips(lang).slice(0, 6), { label: tx(lang, "Book appointment", "احجز موعداً"), value: "cmd:book" }],
+        bot(tx(lang, CLINIC.demo ? "Here are our treatments with sample starting prices. Swipe to see them all." : "Here are our treatments with starting prices. Swipe to see them all.", CLINIC.demo ? "علاجاتنا مع أسعار بداية نموذجية. مرّر لرؤيتها كلها." : "علاجاتنا مع أسعار البداية. مرّر لرؤيتها كلها."), {
+          cards: TREATMENTS.map((t) => t.id),
+          quick: [menu(lang)[0], callbackChip(lang)],
         }),
       ],
+    };
+  if (input === "cmd:callback")
+    return {
+      state,
+      msgs: [bot(tx(lang, "Sure. Leave your name and number and the clinic will contact you.", "بالتأكيد. اترك اسمك ورقمك وستتواصل معك العيادة."), { lead: emptyLead })],
     };
   if (input === "cmd:hours") return { state, msgs: [bot(hoursMessage(lang), { quick: [menu(lang)[0], menu(lang)[3]] })] };
   if (input === "cmd:location")
@@ -419,7 +427,7 @@ export function respond(raw: string, st: State, ctx: Ctx): Reply {
             `${treat.name.en}: ${treat.desc.en}\nFrom ${money(treat.from, "en")}${CLINIC.demo ? " (sample price)" : ""}, about ${treat.mins} minutes.`,
             `${treat.name.ar}: ${treat.desc.ar}\nمن ${money(treat.from, "ar")}${CLINIC.demo ? " (سعر نموذجي)" : ""}، حوالي ${treat.mins} دقيقة.`,
           ),
-          { quick: [{ label: tx(lang, `Book ${treat.name.en}`, `احجز ${treat.name.ar}`), value: `svc:${treat.id}` }, { label: tx(lang, "All treatments", "كل العلاجات"), value: "cmd:treatments" }] },
+          { cards: [treat.id], quick: [{ label: tx(lang, "All treatments", "كل العلاجات"), value: "cmd:treatments" }, callbackChip(lang)] },
         ),
       ],
     };

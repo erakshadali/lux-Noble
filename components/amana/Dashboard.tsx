@@ -115,6 +115,8 @@ export function Dashboard() {
           </div>
         )}
 
+        {realDb && <Callbacks />}
+
         <div className="mt-6 overflow-hidden rounded-3xl border border-[var(--line)] bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4">
             <h2 className="text-lg font-bold"><T en="Appointments" ar="المواعيد" /></h2>
@@ -185,6 +187,42 @@ export function Dashboard() {
           <T en={mode === "clinic" ? `Live bookings. This page refreshes by itself. Clinic phone: ${CLINIC.phone}.` : mode === "demo" ? `Demo. Bookings you make here are saved on the server for your browser only, and nobody else sees them. Clinic phone: ${CLINIC.phone}.` : `Demo only. Sample rows are made up; your own test bookings are stored in this browser. Clinic phone: ${CLINIC.phone}.`} ar={mode === "clinic" ? `حجوزات مباشرة. تتحدث الصفحة تلقائياً. هاتف العيادة: ${CLINIC.phone}.` : mode === "demo" ? `عرض تجريبي. الحجوزات التي تجريها هنا تُحفظ على الخادم لمتصفحك فقط ولا يراها غيرك. هاتف العيادة: ${CLINIC.phone}.` : `عرض تجريبي فقط. الصفوف النموذجية وهمية، وحجوزاتك التجريبية محفوظة في هذا المتصفح. هاتف العيادة: ${CLINIC.phone}.`} />
         </p>
       </div>
+    </div>
+  );
+}
+
+type CallbackRow = { id: number; name: string; phone: string; service: string; note: string; createdAt: number };
+
+// "Call me back" requests sent from the chat assistant.
+function Callbacks() {
+  const lang = useLang();
+  const [list, setList] = useState<CallbackRow[]>([]);
+  useEffect(() => {
+    const load = () =>
+      fetch("/api/amana/leads", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { leads?: CallbackRow[] } | null) => d?.leads && setList(d.leads))
+        .catch(() => {});
+    void load();
+    const id = window.setInterval(load, 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+  if (!list.length) return null;
+  return (
+    <div className="mt-6 rounded-3xl border border-[var(--line)] bg-white">
+      <h2 className="border-b border-[var(--line)] px-5 py-4 text-lg font-bold"><T en="Call-back requests" ar="طلبات الاتصال" /></h2>
+      <ul className="divide-y divide-[var(--line)]">
+        {list.map((l) => (
+          <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+            <span className="min-w-0 text-sm [overflow-wrap:anywhere]">
+              <b>{l.name}</b> · <span dir="ltr">{l.phone}</span>
+              {l.service && ` · ${treatmentById(l.service)?.name[lang] ?? l.service}`}
+              {l.note && <span className="block text-[var(--ink)]/60">{l.note}</span>}
+            </span>
+            <a href={`https://wa.me/${l.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="am-btn am-btn-ghost !min-h-10 !px-4 !py-2 text-sm"><Icon name="whatsapp" className="h-4 w-4" /><T en="Message" ar="راسل" /></a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

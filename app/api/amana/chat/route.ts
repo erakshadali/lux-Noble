@@ -39,8 +39,7 @@ export async function POST(req: Request) {
   perIp.set(ip, [...recent, now]);
   dayCount++;
   try {
-    const reply = await askModel(msgs, body.lang === "ar" ? "ar" : "en");
-    return Response.json({ reply });
+    return Response.json(await askModel(msgs, body.lang === "ar" ? "ar" : "en"));
   } catch {
     return Response.json({ error: "ai_failed" }, { status: 502 });
   }

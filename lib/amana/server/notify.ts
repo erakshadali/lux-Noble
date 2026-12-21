@@ -22,3 +22,25 @@ export async function emailAlert(b: NewBooking): Promise<boolean> {
     return false;
   }
 }
+
+// Someone asked the clinic to call them back (from the chat).
+export async function leadAlert(l: { name: string; phone: string; service?: string | null; note?: string | null }): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  const to = process.env.ALERT_EMAIL;
+  if (!key || !to) return false;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.ALERT_FROM || "Bookings <onboarding@resend.dev>",
+        to: [to],
+        subject: `Call-back request: ${l.name}`,
+        text: `Please contact this patient\n\nName: ${l.name}\nPhone: ${l.phone}\n${l.service ? `Treatment: ${l.service}\n` : ""}${l.note ? `Note: ${l.note}\n` : ""}`,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

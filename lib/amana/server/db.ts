@@ -26,6 +26,16 @@ alter table amana_bookings add column if not exists email text;
 alter table amana_bookings add column if not exists reminded_at timestamptz;
 alter table amana_bookings add column if not exists review_asked_at timestamptz;
 create index if not exists amana_clinic_idx on amana_bookings (clinic, day);
+create table if not exists amana_leads (
+  id serial primary key,
+  clinic text not null,
+  name text not null,
+  phone text not null,
+  service text,
+  note text,
+  lang text not null default 'en',
+  created_at timestamptz not null default now()
+);
 `;
 
 let cached: Promise<Q | null> | null = null;

@@ -2,10 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { greet, labelOf, menu, respond, type Msg, type Reply, type State } from "@/lib/amana/assistant";
+import { emptyLead, greet, labelOf, menu, respond, type Msg, type Reply, type State } from "@/lib/amana/assistant";
 import { addBooking, getBookings, takenSet } from "@/lib/amana/bookings";
 import { CLINIC, fmtDayLong, fmtTime, parseDay, treatmentById, type Lang } from "@/lib/amana/content";
 import { useLang } from "./AmanaLang";
+import { LeadCard, MicButton, TreatmentCards, Typed } from "./ChatParts";
 import { Icon, Logo } from "./Icon";
 
 type Item = Msg & { id: number };
@@ -50,6 +51,8 @@ export function ChatAssistant({
   const scroller = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const aiOn = useRef(false);
+  const [ai, setAi] = useState(false);
+  const run = useRef(0); // bumped by "new chat" so late replies are ignored
   const itemsRef = useRef<Item[]>([]);
   useEffect(() => {
     itemsRef.current = items;
@@ -59,6 +62,7 @@ export function ChatAssistant({
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         aiOn.current = !!d?.ai;
+        setAi(!!d?.ai);
       })
       .catch(() => {});
   }, []);
@@ -81,10 +85,11 @@ export function ChatAssistant({
     busy.current = true;
     setTyping(true);
     let delay = 0;
+    const mine = run.current;
     reply.msgs.forEach((m, i) => {
       delay += i === 0 ? 650 : 950;
       window.setTimeout(() => {
-        if (!alive.current) return;
+        if (!alive.current || mine !== run.current) return;
         setItems((p) => [...p, withId(m)]);
         if (i === reply.msgs.length - 1) {
           setTyping(false);
@@ -107,24 +112,41 @@ export function ChatAssistant({
       stRef.current = reply.state;
       busy.current = true;
       setTyping(true);
+      const mine = run.current;
       const history = [...itemsRef.current.slice(-7).map((m) => ({ role: m.from === "user" ? "user" : "assistant", content: m.text })), { role: "user", content: v }];
       fetch("/api/amana/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history, lang: reply.state.lang }) })
         .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((d: { reply?: string }) => {
+        .then((d: { reply?: string; cards?: string[]; chips?: string[]; lead?: Msg["lead"]; ready?: boolean }) => {
           if (!d.reply) return Promise.reject();
-          if (!alive.current) return;
+          if (!alive.current || mine !== run.current) return;
           busy.current = false;
           setTyping(false);
-          setItems((p) => [...p, withId({ from: "bot", text: d.reply!, ai: true, quick: menu(reply.state.lang) })]);
+          const l = reply.state.lang;
+          const chips = d.chips?.length ? [menu(l)[0], ...d.chips.map((c) => ({ label: c, value: c }))] : menu(l);
+          setItems((p) => [...p, withId({ from: "bot", text: d.reply!, ai: true, cards: d.cards, lead: d.ready ? (d.lead ?? emptyLead) : undefined, quick: chips })]);
         })
         .catch(() => {
-          if (!alive.current) return;
+          if (!alive.current || mine !== run.current) return;
           busy.current = false;
           play(respond(v, stRef.current, ctx));
         });
     },
     [play],
   );
+
+  const reset = () => {
+    run.current++;
+    busy.current = false;
+    stRef.current = { lang, flow: null };
+    setTyping(false);
+    setText("");
+    setItems(greet(lang).msgs.map(withId));
+  };
+
+  const toEnd = useCallback(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
 
   // Commands sent from buttons elsewhere on the page ("Book now", "Chat with the assistant").
   const lastTrigger = useRef<number>(0);
@@ -146,8 +168,11 @@ export function ChatAssistant({
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-bold leading-tight">{lang === "ar" ? `مساعد ${CLINIC.nameAr}` : `${CLINIC.name} Assistant`}</p>
-          <p className="truncate text-xs text-white/80">{lang === "ar" ? "متصل · يرد فوراً" : "Online · replies instantly"}</p>
+          <p className="truncate text-xs text-white/80">{ai ? (lang === "ar" ? "مساعد ذكي · يرد خلال ثوانٍ" : "AI assistant · replies in seconds") : lang === "ar" ? "متصل · يرد فوراً" : "Online · replies instantly"}</p>
         </div>
+        <button type="button" onClick={reset} aria-label={lang === "ar" ? "محادثة جديدة" : "New chat"} title={lang === "ar" ? "محادثة جديدة" : "New chat"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full transition hover:bg-white/15">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+        </button>
         {onClose && (
           <button type="button" onClick={onClose} aria-label={lang === "ar" ? "إغلاق" : "Close"} className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-white/15">
             <Icon name="close" />
@@ -162,9 +187,9 @@ export function ChatAssistant({
         {items.map((m) => {
           const mine = m.from === "user";
           return (
-            <div key={m.id} className={`am-pop flex ${mine ? "justify-end" : "justify-start"}`}>
+            <div key={m.id} className={`am-pop flex min-w-0 flex-col ${mine ? "items-end" : "items-start"}`}>
               <div className={`max-w-[86%] rounded-2xl px-3.5 py-2 text-[14.5px] leading-relaxed shadow-sm ${mine ? "rounded-ee-md bg-[#d9fdd3] text-[#111b21]" : "rounded-es-md bg-white text-[#111b21]"}`}>
-                <p className="whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">{m.text}</p>
+                <p className="whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">{m.ai ? <Typed text={m.text} onTick={toEnd} /> : m.text}</p>
                 {m.ai && (
                   <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[var(--mint)] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--teal-d)]">
                     <Icon name="sparkle" className="h-3 w-3" />
@@ -172,6 +197,7 @@ export function ChatAssistant({
                   </span>
                 )}
                 {m.booking && <BookingTicket msg={m} lang={lang} />}
+                {m.lead && <LeadCard lead={m.lead} lang={lang} />}
                 {m.links && (
                   <div className="mt-2 flex flex-col gap-1.5">
                     {m.links.map((l) => (
@@ -183,6 +209,7 @@ export function ChatAssistant({
                   </div>
                 )}
               </div>
+              {m.cards?.length ? <TreatmentCards ids={m.cards} lang={lang} onBook={(id) => send(`svc:${id}`)} onAsk={(name) => send(lang === "ar" ? `أخبرني عن ${name}` : `Tell me about ${name}`, undefined)} /> : null}
             </div>
           );
         })}
@@ -196,7 +223,7 @@ export function ChatAssistant({
         {showQuick ? (
           <div className="flex flex-wrap gap-2 pt-1">
             {last.quick!.map((q) => (
-              <button key={q.value} type="button" onClick={() => send(q.value, q.label)} className="rounded-full border border-[var(--teal)]/40 bg-white px-3.5 py-2 text-[13px] font-semibold text-[var(--teal-d)] shadow-sm transition hover:bg-[var(--teal)] hover:text-white active:scale-95">
+              <button key={q.value} type="button" dir="auto" onClick={() => send(q.value, q.label)} className="rounded-full border border-[var(--teal)]/40 bg-white px-3.5 py-2 text-[13px] font-semibold text-[var(--teal-d)] shadow-sm transition hover:bg-[var(--teal)] hover:text-white active:scale-95">
                 {q.label}
               </button>
             ))}
@@ -221,10 +248,15 @@ export function ChatAssistant({
           placeholder={lang === "ar" ? "اكتب رسالتك…" : "Type a message…"}
           className="min-w-0 flex-1 rounded-full border border-black/10 bg-white px-4 py-2.5 text-base text-[#111b21] outline-none transition placeholder:text-black/40 focus:border-[var(--teal)] focus:ring-2 focus:ring-[var(--teal)]/20"
         />
+        <MicButton lang={lang} onText={setText} />
         <button type="submit" disabled={!text.trim() || typing} aria-label={lang === "ar" ? "إرسال" : "Send"} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--teal)] text-white transition enabled:hover:bg-[var(--teal-d)] disabled:opacity-40">
           <Icon name="send" className="h-5 w-5 rtl:-scale-x-100" />
         </button>
       </form>
+      <div className="flex shrink-0 justify-between gap-2 bg-[#f7f5f2] px-4 pb-[calc(.5rem+env(safe-area-inset-bottom))] text-[11px] leading-snug text-[var(--ink)]/55">
+        <span>{lang === "ar" ? "مساعد آلي. تؤكد العيادة الأسعار والمواعيد." : "Automated assistant. The clinic confirms prices and times."}</span>
+        <a href={`https://wa.me/${CLINIC.wa}`} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-[var(--teal-d)] underline">{lang === "ar" ? "تحدث مع شخص" : "Talk to a person"}</a>
+      </div>
       {variant === "floating" && <p className="sr-only">{CLINIC.name}</p>}
     </div>
   );
@@ -267,7 +299,7 @@ export function ChatLauncher() {
 
   // Stop the page behind the chat scrolling on phones.
   useEffect(() => {
-    if (!open || !window.matchMedia("(max-width: 639px)").matches) return;
+    if (!open || !window.matchMedia("(max-width: 639px), (max-height: 539px)").matches) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -284,8 +316,7 @@ export function ChatLauncher() {
           role="dialog"
           aria-label={lang === "ar" ? `مساعد ${CLINIC.nameAr}` : `${CLINIC.name} assistant`}
           aria-hidden={!open}
-          className={`am-sheet fixed inset-0 z-[70] flex flex-col overflow-hidden bg-white shadow-2xl sm:inset-auto sm:bottom-24 sm:end-5 sm:h-[640px] sm:max-h-[calc(100dvh-7.5rem)] sm:w-[400px] sm:rounded-3xl sm:border sm:border-black/10 ${open ? "" : "hidden"}`}
-          style={{ height: undefined }}
+          className={`am-sheet am-chatwin z-[70] flex flex-col overflow-hidden bg-white shadow-2xl ${open ? "" : "hidden"}`}
         >
           <ChatAssistant key={lang} variant="floating" onClose={() => setOpen(false)} trigger={trigger} />
         </div>
@@ -313,9 +344,10 @@ export function ChatLauncher() {
           setNudge(false);
         }}
         aria-label={open ? (lang === "ar" ? "إغلاق المساعد" : "Close assistant") : lang === "ar" ? "افتح المساعد" : "Open assistant"}
-        className={`am-launch fixed bottom-5 end-5 z-[60] grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#15b3ab] to-[#0a6e6b] text-white shadow-[0_12px_30px_-8px_rgba(10,110,107,0.7)] transition hover:scale-105 active:scale-95 ${open || onBookPage ? "max-sm:hidden" : ""}`}
+        className={`am-launch fixed bottom-5 end-5 z-[60] flex h-14 items-center justify-center gap-2 rounded-full ${open ? "w-14" : "px-5"} bg-gradient-to-br from-[#15b3ab] to-[#0a6e6b] text-white shadow-[0_12px_30px_-8px_rgba(10,110,107,0.7)] transition hover:scale-105 active:scale-95 ${open || onBookPage ? "max-sm:hidden" : ""}`}
       >
-        <Icon name={open ? "close" : "chat"} className="h-7 w-7" />
+        <Icon name={open ? "close" : "sparkle"} className="h-6 w-6 shrink-0" />
+        {!open && <span className="whitespace-nowrap text-sm font-bold">{lang === "ar" ? "اسأل المساعد" : "Ask our assistant"}</span>}
       </button>
     </>
   );
