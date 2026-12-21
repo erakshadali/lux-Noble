@@ -737,3 +737,9 @@ a:focus-visible {
   .am-btn-primary::after { display: none; }
 }
 @media (hover: none) { .am-tilt { transform: none !important; } }
+@media print {
+  .am header, .am footer, .am-noprint, .am-launch, .am-launch * { display: none !important; }
+  .am > div:first-child:not(main) { display: none !important; }
+  .am * { animation: none !important; box-shadow: none !important; }
+  .am { background: #fff; }
+}

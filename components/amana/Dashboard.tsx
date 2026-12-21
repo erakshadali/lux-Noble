@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { clearBookings, login, logout, markSent, onNewBooking, setStatus, useBookings, useMode, type Booking, type Status } from "@/lib/amana/bookings";
 import { useNow } from "@/lib/amana/clock";
-import { CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, reminderText, reviewText, treatmentById } from "@/lib/amana/content";
+import { BASE, CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, reminderText, reviewText, treatmentById } from "@/lib/amana/content";
 import { T, useLang } from "./AmanaLang";
 import { Icon } from "./Icon";
 
@@ -67,7 +68,10 @@ export function Dashboard() {
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <span className="mb-3 inline-block rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-bold text-[var(--teal-d)]"><T en="Doctor dashboard · demo" ar="لوحة الطبيب · تجريبية" /></span>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl"><T en="Today at the clinic" ar="اليوم في العيادة" /></h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl"><T en="Today at the clinic" ar="اليوم في العيادة" /></h1>
+          <Link href={`${BASE}/report`} className="am-btn am-btn-ghost !min-h-10 !px-4 !py-2 text-sm"><Icon name="chart" className="h-4 w-4" /><T en="Monthly report" ar="التقرير الشهري" /></Link>
+        </div>
         <p className="mt-1 text-[var(--ink)]/65"><T en="Every booking from the website and WhatsApp assistant appears here automatically." ar="كل حجز من الموقع ومساعد واتساب يظهر هنا تلقائياً." /></p>
 
         {alert && (
@@ -184,7 +188,7 @@ export function Dashboard() {
   );
 }
 
-function LoginGate() {
+export function LoginGate() {
   const lang = useLang();
   const [pw, setPw] = useState("");
   const [bad, setBad] = useState(false);
