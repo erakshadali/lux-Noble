@@ -162,7 +162,7 @@ export function ChatAssistant({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#efeae2]">
-      <div className="flex shrink-0 items-center gap-2 bg-gradient-to-r from-[#0a6e6b] to-[#0f8f8b] px-3 py-3 text-white sm:gap-3 sm:px-4">
+      <div className={`flex shrink-0 items-center gap-2 bg-gradient-to-r from-[#0a6e6b] to-[#0f8f8b] px-3 pb-3 text-white sm:gap-3 sm:px-4 ${variant === "embedded" ? "pt-7" : "pt-3"}`}>
         <div className="relative">
           <Logo className="h-10 w-10 rounded-xl ring-2 ring-white/30" />
           <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#0a6e6b] bg-[#4ade80]" />
