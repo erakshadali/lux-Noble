@@ -8,7 +8,10 @@ import { openChat, useNow } from "@/lib/amana/clock";
 import { LangToggle, T, useLang } from "./AmanaLang";
 import { ChatAssistant } from "./ChatAssistant";
 import { Icon, Logo, type AmIcon } from "./Icon";
+import { CountUp } from "./CountUp";
+import { Hero3D } from "./Hero3D";
 import { Reveal } from "./Reveal";
+import { Tilt } from "./Tilt";
 
 const NAV = [
   { href: BASE, en: "Home", ar: "الرئيسية", exact: true },
@@ -80,17 +83,17 @@ export function Hero() {
   const open = now ? statusNow(now).open : null;
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[var(--mint)] via-white to-white">
-      <div className="pointer-events-none absolute -end-32 -top-32 h-[420px] w-[420px] rounded-full bg-[var(--teal)]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -start-32 top-1/2 h-[320px] w-[320px] rounded-full bg-[#15b3ab]/10 blur-3xl" />
-      <div className="relative mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-5 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pt-20">
+      <div className="am-aurora" aria-hidden><i /><i /><i /></div>
+      <div className="am-dots pointer-events-none absolute inset-0" aria-hidden />
+      <div className="relative mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-5 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 md:grid-cols-[1.1fr_0.9fr] md:gap-6 lg:gap-10 lg:pt-20">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-sm font-semibold shadow-sm">
             <span className={`h-2.5 w-2.5 rounded-full ${open === null ? "bg-gray-300" : open ? "bg-emerald-500" : "bg-amber-500"}`} />
             {open === null ? <T en="Muscat, Oman" ar="مسقط، عُمان" /> : open ? <T en="Open now · Muscat" ar="مفتوح الآن · مسقط" /> : <T en="Closed now · book for later" ar="مغلق الآن · احجز لوقت لاحق" />}
           </p>
-          <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.6rem] [.am-ar_&]:leading-[1.35]">
+          <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl md:text-[2.45rem] lg:text-[3.15rem] xl:text-[3.5rem] [.am-ar_&]:leading-[1.35]">
             <T en="A healthier smile," ar="ابتسامة أكثر صحة،" />
-            <span className="block text-[var(--teal)]"><T en="booked in 30 seconds." ar="تحجزها في 30 ثانية." /></span>
+            <span className="am-text-grad block"><T en="booked in 30 seconds." ar="تحجزها في 30 ثانية." /></span>
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink)]/70">
             <T
@@ -98,18 +101,18 @@ export function Hero() {
               ar="رعاية أسنان حديثة ولطيفة في مسقط. احجز عبر الإنترنت أو اسأل مساعدنا عن أي شيء بالعربية أو الإنجليزية في أي وقت."
             />
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
             <Link href={BOOK} className="am-btn am-btn-primary"><Icon name="calendar" className="h-5 w-5" /><T en="Book appointment" ar="احجز موعداً" /></Link>
             <button type="button" onClick={() => openChat()} className="am-btn am-btn-ghost"><Icon name="chat" className="h-5 w-5" /><T en="Chat with our assistant" ar="تحدث مع المساعد" /></button>
           </div>
           <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-[var(--line)] pt-6">
             <div>
               <dt className="sr-only">Google rating</dt>
-              <dd className="text-2xl font-extrabold">{CLINIC.rating}<span className="ms-1 text-[var(--gold)]">★</span></dd>
+              <dd className="text-2xl font-extrabold"><CountUp to={CLINIC.rating} decimals={1} /><span className="ms-1 text-[var(--gold)]">★</span></dd>
               <dd className="text-xs text-[var(--ink)]/60">{CLINIC.reviews} <T en="Google reviews" ar="تقييم على جوجل" /></dd>
             </div>
             <div>
-              <dd className="text-2xl font-extrabold">2</dd>
+              <dd className="text-2xl font-extrabold"><CountUp to={2} /></dd>
               <dd className="text-xs text-[var(--ink)]/60"><T en="Languages" ar="لغتان" /></dd>
             </div>
             <div>
@@ -119,36 +122,7 @@ export function Hero() {
           </dl>
         </div>
 
-        {/* Illustration: smile card with floating chips */}
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div className="am-grad relative mx-auto aspect-[4/4.3] w-full max-w-[440px] overflow-hidden rounded-[2.5rem] shadow-[0_40px_90px_-40px_rgba(10,110,107,.8)]">
-            <div className="absolute -end-10 -top-10 h-52 w-52 rounded-full bg-white/10" />
-            <div className="absolute -bottom-16 -start-10 h-64 w-64 rounded-full bg-white/10" />
-            <svg viewBox="0 0 200 200" className="absolute inset-0 m-auto h-[78%] w-[78%] drop-shadow-2xl" aria-hidden>
-              <defs>
-                <linearGradient id="hrTooth" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#fff" />
-                  <stop offset="1" stopColor="#d6f1ee" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M100 38c-12-11-30-14-43-5-15 10-18 29-14 46 3 14 8 25 10 39 2 13 4 31 11 41 4 6 11 6 14 0 5-9 7-22 12-30 4-7 10-7 14 0 5 8 7 21 12 30 3 6 10 6 14 0 7-10 9-28 11-41 2-14 7-25 10-39 4-17 1-36-14-46-13-9-31-6-43 5z"
-                fill="url(#hrTooth)"
-              />
-              <path d="M70 62c6-6 14-8 21-5" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".9" />
-              <path d="M148 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8z" fill="#fff" opacity=".9" />
-              <path d="M52 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="#fff" opacity=".7" />
-            </svg>
-          </div>
-          <div className="am-float absolute -start-1 top-10 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pe-5 shadow-xl ring-1 ring-black/5 sm:flex lg:-start-8">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--mint)] text-[var(--teal-d)]"><Icon name="bell" /></span>
-            <span className="text-sm leading-tight"><b className="block"><T en="Reminder sent" ar="تم إرسال التذكير" /></b><span className="text-[var(--ink)]/60"><T en="Tomorrow, 5:00 PM" ar="غداً، 5:00 م" /></span></span>
-          </div>
-          <div className="am-float absolute -end-1 bottom-12 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pe-5 shadow-xl ring-1 ring-black/5 [animation-delay:-3s] sm:flex lg:-end-6">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#e7f9ee] text-[#16a34a]"><Icon name="check" /></span>
-            <span className="text-sm leading-tight"><b className="block"><T en="Booked by assistant" ar="حجز عبر المساعد" /></b><span className="text-[var(--ink)]/60"><T en="in 28 seconds" ar="في 28 ثانية" /></span></span>
-          </div>
-        </div>
+        <Hero3D />
       </div>
     </section>
   );
@@ -162,7 +136,7 @@ export function TrustStrip() {
     { icon: "shield", en: "Clear prices before treatment", ar: "أسعار واضحة قبل العلاج" },
   ];
   return (
-    <div className="border-y border-[var(--line)] bg-white">
+    <div className="relative border-y border-[var(--line)] bg-white/80 backdrop-blur">
       <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-5 py-5 sm:px-6 lg:grid-cols-4">
         {items.map((i) => (
           <li key={i.en} className="flex items-center gap-2.5 text-[13px] font-semibold sm:text-sm">
@@ -190,6 +164,7 @@ export function Treatments({ limit, page = false }: { limit?: number; page?: boo
         <div className={`${page ? "" : "mt-12"} grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4`}>
           {TREATMENTS.slice(0, limit).map((t, i) => (
             <Reveal key={t.id} delay={(i % 4) * 70}>
+              <Tilt max={5} className="h-full">
               <Link
                 href={`${BASE}/treatments/${t.id}`}
                 className="group flex h-full flex-col rounded-3xl border border-[var(--line)] bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-[var(--teal)]/50 hover:shadow-[0_24px_50px_-28px_rgba(10,110,107,.55)]"
@@ -202,6 +177,7 @@ export function Treatments({ limit, page = false }: { limit?: number; page?: boo
                   <span className="inline-flex items-center gap-1 font-bold text-[var(--teal)]"><T en="Details" ar="التفاصيل" /><Icon name="arrow" className="h-4 w-4 rtl:-scale-x-100" /></span>
                 </p>
               </Link>
+              </Tilt>
             </Reveal>
           ))}
         </div>
@@ -219,8 +195,9 @@ export function AssistantShowcase() {
     { icon: "user", en: ["Hands over to your team", "Urgent or tricky? It passes the chat to a human."], ar: ["يحوّل لفريقك", "حالة عاجلة أو معقدة؟ يحوّل المحادثة إلى موظف."] },
   ];
   return (
-    <section className="overflow-hidden bg-[var(--navy)] px-5 py-16 text-white sm:px-6 sm:py-24">
-      <div className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <section className="relative overflow-hidden bg-[var(--navy)] px-5 py-16 text-white sm:px-6 sm:py-24">
+      <div className="am-aurora opacity-60" aria-hidden><i /><i /><i /></div>
+      <div className="relative mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
           <p className="text-sm font-bold uppercase tracking-[.14em] text-[#5eead4] [.am-ar_&]:tracking-normal"><T en="Your AI assistant" ar="مساعدك الذكي" /></p>
           <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl [.am-ar_&]:leading-[1.4]"><T en="A receptionist that never sleeps" ar="موظف استقبال لا ينام" /></h2>
@@ -249,7 +226,8 @@ export function AssistantShowcase() {
           </p>
         </div>
 
-        <div className="mx-auto w-full max-w-[380px]">
+        <div className="am-stage mx-auto w-full max-w-[380px]">
+          <Tilt max={7} glare={false}>
           <div className="rounded-[2.6rem] bg-gradient-to-b from-[#1b4452] to-[#0a1d25] p-3 shadow-[0_40px_90px_-30px_rgba(0,0,0,.8)] ring-1 ring-white/10">
             <div className="relative h-[560px] overflow-hidden rounded-[2rem] bg-white sm:h-[620px]">
               <div className="absolute inset-x-0 top-0 z-10 mx-auto h-5 w-28 rounded-b-2xl bg-[#0a1d25]" />
@@ -258,6 +236,7 @@ export function AssistantShowcase() {
               </div>
             </div>
           </div>
+          </Tilt>
         </div>
       </div>
     </section>
@@ -279,15 +258,20 @@ export function HowItWorks() {
           <p className="am-eyebrow"><T en="How it works" ar="كيف يعمل" /></p>
           <h2 className="am-h2"><T en="From first message to filled chair" ar="من أول رسالة إلى موعد مؤكد" /></h2>
         </Reveal>
-        <ol className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="relative mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <span className="pointer-events-none absolute inset-x-[12%] top-[2.4rem] hidden h-0.5 bg-gradient-to-r from-transparent via-[var(--teal)]/30 to-transparent lg:block" aria-hidden />
           {steps.map((s, i) => (
-            <Reveal key={s.n} delay={i * 80}>
-              <li className="relative h-full rounded-3xl border border-[var(--line)] bg-[var(--bg)] p-6">
-                <span className="am-grad grid h-11 w-11 place-items-center rounded-2xl text-lg font-extrabold text-white">{s.n}</span>
-                <h3 className="mt-4 text-lg font-bold">{s[lang]?.[0]}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--ink)]/65">{s[lang]?.[1]}</p>
-              </li>
-            </Reveal>
+            <li key={s.n} className="relative">
+              <Reveal delay={i * 80} className="h-full">
+                <Tilt max={5} className="h-full">
+                  <div className="am-lift relative h-full rounded-3xl border border-[var(--line)] bg-gradient-to-b from-white to-[var(--bg)] p-6 shadow-[0_18px_40px_-30px_rgba(10,110,107,.5)]">
+                    <span className="am-grad grid h-12 w-12 place-items-center rounded-2xl text-lg font-extrabold text-white shadow-[0_12px_24px_-10px_rgba(15,143,139,.8)] ring-4 ring-white">{s.n}</span>
+                    <h3 className="mt-4 text-lg font-bold">{s[lang]?.[0]}</h3>
+                    <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--ink)]/65">{s[lang]?.[1]}</p>
+                  </div>
+                </Tilt>
+              </Reveal>
+            </li>
           ))}
         </ol>
         <Reveal className="mt-8 text-center">
@@ -350,8 +334,8 @@ export function FinalCta() {
   return (
     <section className="px-5 pb-16 sm:px-6 sm:pb-24">
       <div className="am-grad relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-6 py-14 text-center text-white sm:px-12 sm:py-20">
-        <div className="pointer-events-none absolute -end-20 -top-20 h-72 w-72 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-24 -start-16 h-72 w-72 rounded-full bg-white/10" />
+        <div className="am-aurora opacity-50" aria-hidden><i /><i /><i /></div>
+        <div className="am-dots pointer-events-none absolute inset-0 opacity-40" aria-hidden />
         <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl [.am-ar_&]:leading-[1.4]"><T en="Ready for a healthier smile?" ar="مستعد لابتسامة أكثر صحة؟" /></h2>
         <p className="relative mx-auto mt-3 max-w-xl text-white/85"><T en="Book in under a minute, or message us on WhatsApp." ar="احجز في أقل من دقيقة أو راسلنا عبر واتساب." /></p>
         <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -398,7 +382,8 @@ export function Footer() {
 export function PageHeader({ eyebrow, title, desc, crumb }: { eyebrow?: React.ReactNode; title: React.ReactNode; desc?: React.ReactNode; crumb?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[var(--mint)] to-white px-5 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14">
-      <div className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-[var(--teal)]/10 blur-2xl" />
+      <div className="am-aurora opacity-60" aria-hidden><i /><i /><i /></div>
+      <div className="am-dots pointer-events-none absolute inset-0" aria-hidden />
       <div className="relative mx-auto max-w-6xl">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--ink)]/60">
           <Link href={BASE} className="hover:text-[var(--teal-d)] hover:underline"><T en="Home" ar="الرئيسية" /></Link>

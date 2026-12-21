@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { clearBookings, login, logout, markSent, onNewBooking, setStatus, useBookings, useMode, type Booking, type Status } from "@/lib/amana/bookings";
 import { useNow } from "@/lib/amana/clock";
-import { CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, reminderText, reviewText, treatmentById, waLink } from "@/lib/amana/content";
+import { CLINIC, fmtDay, fmtTime, isoDay, nextOpenDays, parseDay, reminderText, reviewText, treatmentById } from "@/lib/amana/content";
 import { T, useLang } from "./AmanaLang";
 import { Icon } from "./Icon";
 
@@ -81,8 +81,8 @@ export function Dashboard() {
 
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.en} className="rounded-2xl border border-[var(--line)] bg-white p-4 sm:p-5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--mint)] text-[var(--teal-d)]"><Icon name={s.icon} /></span>
+            <div key={s.en} className="am-lift relative overflow-hidden rounded-2xl border border-[var(--line)] bg-gradient-to-br from-white to-[var(--mint)]/60 p-4 shadow-[0_16px_34px_-26px_rgba(10,110,107,.6)] sm:p-5">
+              <span className="am-grad grid h-10 w-10 place-items-center rounded-xl text-white shadow-[0_10px_20px_-10px_rgba(15,143,139,.8)]"><Icon name={s.icon} /></span>
               <p className="mt-3 text-3xl font-extrabold">{s.v}</p>
               <p className="text-xs text-[var(--ink)]/60 sm:text-sm"><T en={s.en} ar={s.ar} /></p>
             </div>
