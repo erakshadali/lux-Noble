@@ -185,7 +185,10 @@ function hash(s: string) {
   return h >>> 0;
 }
 // Makes the calendar look lived-in: about a quarter of slots are already "taken".
-const pseudoTaken = (iso: string, t: string) => hash(iso + t) % 100 < 26;
+// In a real clinic (shared database in clinic mode) the calendar shows only real bookings.
+let realCalendar = false;
+export const setRealCalendar = (v: boolean) => { realCalendar = v; };
+const pseudoTaken = (iso: string, t: string) => !realCalendar && hash(iso + t) % 100 < 26;
 
 export function slotsFor(day: Date, now: Date, taken: Set<string>): string[] {
   const iso = isoDay(day);
