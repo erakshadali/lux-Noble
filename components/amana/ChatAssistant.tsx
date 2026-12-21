@@ -74,10 +74,16 @@ export function ChatAssistant({
     };
   }, []);
 
-  useEffect(() => {
+  // Keep the visitor's question at the top so the answer is read from its start (short chats just sit at the bottom).
+  const follow = useCallback(() => {
     const el = scroller.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [items, typing]);
+    if (!el) return;
+    const mine = el.querySelectorAll("[data-me]");
+    const me = mine[mine.length - 1];
+    if (me) el.scrollTop += me.getBoundingClientRect().top - el.getBoundingClientRect().top - 10;
+    else el.scrollTop = 0;
+  }, []);
+  useEffect(follow, [items, typing, follow]);
 
   const play = useCallback((reply: Reply) => {
     stRef.current = reply.state;
@@ -143,11 +149,6 @@ export function ChatAssistant({
     setItems(greet(lang).msgs.map(withId));
   };
 
-  const toEnd = useCallback(() => {
-    const el = scroller.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, []);
-
   // Commands sent from buttons elsewhere on the page ("Book now", "Chat with the assistant").
   const lastTrigger = useRef<number>(0);
   useEffect(() => {
@@ -187,9 +188,9 @@ export function ChatAssistant({
         {items.map((m) => {
           const mine = m.from === "user";
           return (
-            <div key={m.id} className={`am-pop flex min-w-0 flex-col ${mine ? "items-end" : "items-start"}`}>
+            <div key={m.id} data-me={mine || undefined} className={`am-pop flex min-w-0 flex-col ${mine ? "items-end" : "items-start"}`}>
               <div className={`max-w-[86%] rounded-2xl px-3.5 py-2 text-[14.5px] leading-relaxed shadow-sm ${mine ? "rounded-ee-md bg-[#d9fdd3] text-[#111b21]" : "rounded-es-md bg-white text-[#111b21]"}`}>
-                <p className="whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">{m.ai ? <Typed text={m.text} onTick={toEnd} /> : m.text}</p>
+                <p className="whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">{m.ai ? <Typed text={m.text} onTick={follow} /> : m.text}</p>
                 {m.ai && (
                   <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[var(--mint)] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--teal-d)]">
                     <Icon name="sparkle" className="h-3 w-3" />
@@ -307,12 +308,35 @@ export function ChatLauncher() {
     };
   }, [open]);
 
+  // Phones: when the keyboard opens, shrink the chat to the part of the screen that is still visible.
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const p = panel.current;
+    if (!open || !vv || !p) return;
+    const fit = () => {
+      const kb = vv.scale < 1.05 && window.innerHeight - vv.height > 150;
+      const gap = window.matchMedia("(min-width: 640px) and (min-height: 540px)").matches ? 8 : 0;
+      p.style.top = kb ? `${vv.offsetTop + gap}px` : "";
+      p.style.height = kb ? `${vv.height - 2 * gap}px` : "";
+      p.style.bottom = kb ? "auto" : "";
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+    };
+  }, [open, mounted]);
+
   if (onAssistantPage) return null;
 
   return (
     <>
       {mounted && (
         <div
+          ref={panel}
           role="dialog"
           aria-label={lang === "ar" ? `مساعد ${CLINIC.nameAr}` : `${CLINIC.name} assistant`}
           aria-hidden={!open}
@@ -344,10 +368,9 @@ export function ChatLauncher() {
           setNudge(false);
         }}
         aria-label={open ? (lang === "ar" ? "إغلاق المساعد" : "Close assistant") : lang === "ar" ? "افتح المساعد" : "Open assistant"}
-        className={`am-launch fixed bottom-5 end-5 z-[60] flex h-14 items-center justify-center gap-2 rounded-full ${open ? "w-14" : "px-5"} bg-gradient-to-br from-[#15b3ab] to-[#0a6e6b] text-white shadow-[0_12px_30px_-8px_rgba(10,110,107,0.7)] transition hover:scale-105 active:scale-95 ${open || onBookPage ? "max-sm:hidden" : ""}`}
+        className={`am-launch fixed bottom-5 end-5 z-[60] grid h-[58px] w-[58px] place-items-center rounded-full bg-gradient-to-br from-[#15b3ab] to-[#0a6e6b] text-white shadow-[0_12px_30px_-8px_rgba(10,110,107,0.7)] transition hover:scale-105 active:scale-95 ${open || onBookPage ? "max-sm:hidden" : ""}`}
       >
-        <Icon name={open ? "close" : "sparkle"} className="h-6 w-6 shrink-0" />
-        {!open && <span className="whitespace-nowrap text-sm font-bold">{lang === "ar" ? "اسأل المساعد" : "Ask our assistant"}</span>}
+        <Icon name={open ? "close" : "sparkle"} className="h-7 w-7" />
       </button>
     </>
   );
