@@ -56,7 +56,8 @@ export function BodyPicker() {
           {AREAS.map((a) => (
             <g key={a.id} onClick={() => pick(a)} role="button" tabIndex={0} aria-label={a.en} aria-pressed={area === a.id} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(a); } }} className="cursor-pointer outline-none">
               <circle cx={a.x} cy={a.y} r="17" fill="transparent" />
-              <circle cx={a.x} cy={a.y} r={area === a.id ? 11 : 8} className={area === a.id ? "ph-dot ph-dot-on" : "ph-dot"} />
+              {area !== a.id && <circle cx={a.x} cy={a.y} r="8" className="ph-ring" />}
+              <circle cx={a.x} cy={a.y} r={area === a.id ? 11 : 8} className={area === a.id ? "ph-dot ph-dot-on ph-pulse-dot" : "ph-dot"} />
             </g>
           ))}
         </svg>

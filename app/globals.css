@@ -924,3 +924,30 @@ a:focus-visible {
 .ph-aurora i:nth-child(1) { background: #2bd67b; }
 .ph-lift:hover { box-shadow: 0 30px 60px -30px rgba(8,120,70,.45); }
 }
+
+/* ===== Physio motion: distinct from the dental site (no drifting blobs, no 3D tilt) ===== */
+@keyframes ph-stripes { to { background-position: 52px 0; } }
+@keyframes ph-draw { to { background-size: 100% 100%; } }
+@keyframes ph-ripple { 0% { r: 8; opacity: .55; } 100% { r: 24; opacity: 0; } }
+@keyframes ph-slide-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+@keyframes ph-slash-in { from { transform: translateX(-30px) skewX(-12deg); opacity: 0; } to { transform: skewX(-12deg); opacity: .9; } }
+@layer components {
+  .ph-aurora { background: repeating-linear-gradient(115deg, rgba(43,214,123,.13) 0 2px, transparent 2px 26px); animation: ph-stripes 5s linear infinite; }
+  .ph-aurora i { display: none; }
+  .ph-tilt { transform: none !important; transition: none; }
+  .ph-sway { animation: none; }
+  .ph-reveal { transform: translateX(-26px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+  .ph-reveal.ph-in { transform: none; }
+  .ph-mark { background-repeat: no-repeat; background-size: 0 100%; animation: ph-draw .8s .35s cubic-bezier(.2,.8,.2,1) forwards; }
+  .ph-slash::after { animation: ph-slash-in .7s .1s ease-out both; }
+  .ph-page { animation: ph-slide-in .35s ease-out both; }
+  .ph-dot:not(.ph-dot-on) { animation: none; }
+  .ph-ring { fill: none; stroke: var(--brand); stroke-width: 2; pointer-events: none; animation: ph-ripple 1.8s ease-out infinite; }
+  .ph-pulse-dot { animation: ph-bp 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .ph-btn-primary { transition: transform .12s, box-shadow .12s, background .15s; }
+}
+@keyframes ph-bp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) {
+  .ph-aurora, .ph-mark, .ph-ring, .ph-pulse-dot, .ph-slash::after, .ph-page { animation: none !important; }
+  .ph-mark { background-size: 100% 100%; }
+}
