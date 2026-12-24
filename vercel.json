@@ -1,3 +1,6 @@
 {
-  "crons": [{ "path": "/api/amana/cron", "schedule": "0 5 * * *" }]
+  "crons": [
+    { "path": "/api/amana/cron", "schedule": "0 5 * * *" },
+    { "path": "/api/physio/cron", "schedule": "10 5 * * *" }
+  ]
 }

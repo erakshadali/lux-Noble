@@ -40,3 +40,18 @@ Goal: a paying clinic gets its own live site (booking, AI chat, dashboard, remin
 - Treatment descriptions and "what to expect" texts are the standard ones; only prices, names offered and visit length change per clinic.
 - The AI assistant follows fixed rules using the clinic's data; it is not a free-form AI model yet.
 - The clinic's Vercel project also contains the other demo pages of the repo (not linked from the clinic site).
+
+---
+
+# New PHYSIOTHERAPY clinic (same kit, physio template)
+
+Same idea as the dental kit, but for the physio site (`/physio-demo`, Motion Physio template).
+
+1. Collect the same details from the clinic (name EN/AR, company name, WhatsApp, city, hours, Google Maps + review links, rating/reviews). Treatments for physio: `assessment, back, neck, sports, postop, manual, neuro, kids` (only list what they offer, with their starting price and visit minutes).
+2. Copy `scripts/physio-intake.template.json`, fill it in, then run: `node scripts/new-physio-clinic.mjs path/to/intake.json`
+   - Checks every field, writes `lib/physio/clinics/<slug>.ts`, registers it in `lib/physio/clinics/index.ts`, creates `.clinic-secrets/<slug>.env` (git-ignored; never paste in chat).
+3. Test locally (load the secrets file first): `NEXT_PUBLIC_PHYSIO_CLINIC=<slug> npx next dev`, open `http://localhost:3000/`. The site is served at the root (`/book`, `/dashboard`, `/report`), no demo banner or "sample" wording, search engines allowed, `/overview` hidden.
+4. Go live exactly like the dental kit (own Vercel project + own Neon database). Environment variables: `NEXT_PUBLIC_PHYSIO_CLINIC`, `AMANA_MODE=clinic`, `AMANA_OWNER_PASSWORD`, `AMANA_SESSION_SECRET`, `CRON_SECRET` (from the secrets file), optional `AMANA_AI_KEY` (AI chat), `RESEND_API_KEY` + `ALERT_EMAIL` + `ALERT_FROM`. Daily reminders/review requests run from `/api/physio/cron` (05:10 UTC, see vercel.json).
+5. Hand over the link and send the owner password in a separate message. Move paying clinics off Vercel Hobby (Hobby is non-commercial).
+
+Tested 2026-12-24 with a throwaway clinic: all pages 200, booking saved, double booking refused (409), owner login works, wrong password refused.
